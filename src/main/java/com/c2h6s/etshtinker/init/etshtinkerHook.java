@@ -13,4 +13,5 @@ public class etshtinkerHook {
     public static final ModuleHook<PlasmaExplosionHitModifierHook> PLASMA_EXPLOSION_HIT = ModifierHooks.register(etshtinker.getResourceLoc("plsm_explosion_hit"), PlasmaExplosionHitModifierHook.class, PlasmaExplosionHitModifierHook.AllMerger::new, new PlasmaExplosionHitModifierHook() {});
     public static final ModuleHook<FluidConsumptionModifierHook> FLUID_CONSUMPTION = ModifierHooks.register(etshtinker.getResourceLoc("fluid_consumption"), FluidConsumptionModifierHook.class, FluidConsumptionModifierHook.AllMerger::new,  (tool, fluidStack, player, baseAmount,amount)-> amount);
     public static final ModuleHook<FoilModifierHook> FOIL = ModifierHooks.register(etshtinker.getResourceLoc("foil"), FoilModifierHook.class, FoilModifierHook.AllMerger::new,  (tool, isFoil)-> isFoil);
+    public static final ModuleHook<SlashProcessBlockModifierHook> SLASH_PROCESS_BLOCK = ModifierHooks.register(etshtinker.getResourceLoc("slash_process_block"), SlashProcessBlockModifierHook.class, SlashProcessBlockModifierHook.AllMerger::new, new SlashProcessBlockModifierHook() {});
 }

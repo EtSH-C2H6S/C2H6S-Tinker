@@ -28,7 +28,7 @@ public class organiccr extends EtshModifieriii {
                 float legacyHealth = target.getPersistentData().getFloat("legacyhealth");
                 if (target.getHealth()>legacyHealth&&legacyHealth>0){
                     attacker.heal(Math.min( 10,target.getHealth()-target.getPersistentData().getFloat("legacyhealth")));
-                    target.setHealth(legacyHealth);
+                    target.setHealth(0.5f*(legacyHealth+target.getHealth()));
                 }
             }
         }

@@ -170,7 +170,7 @@ public class IonizedCannon extends ModifiableItem {
     }
 
     public static float getToolFluidMultiplier(ToolStack tool){
-        return 1+tool.getStats().get(ToolStats.ATTACK_DAMAGE)*0.1f;
+        return 1+tool.getStats().get(ToolStats.ATTACK_DAMAGE)*0.35f;
     }
 
     public void createPlasmaExplosion(ItemStack stack, Level level, LivingEntity living, int timeLeft){
@@ -182,7 +182,7 @@ public class IonizedCannon extends ModifiableItem {
         Fluid fluid =fluidStack.getFluid();
         int times =tool.getStats().getInt(etshtinkerToolStats.MULTIPLASMA);
         int a =0;
-        int consumption = Math.round(getToolFluidMultiplier(tool) * getFluidBaseComsumption(fluidStack)/tool.getStats().getInt(etshtinkerToolStats.FLUIDMULTIPLIER));
+        int consumption = Math.round(Math.max(18,getToolFluidMultiplier(tool)) * getFluidBaseComsumption(fluidStack)/tool.getStats().getInt(etshtinkerToolStats.FLUIDMULTIPLIER));
         consumption =Math.max(1,consumption);
         consumption/=tool.getStats().get(etshtinkerToolStats.FLUID_EFFICIENCY);
         while (a<=times) {
@@ -282,7 +282,7 @@ public class IonizedCannon extends ModifiableItem {
         builder.add(Component.translatable("etshtinker.tool.tooltip.scatter").append(":"+String.format("%.01f",tool.getStats().get(etshtinkerToolStats.SCATTER))).withStyle(ChatFormatting.GOLD));
         builder.addAllFreeSlots();
         if (!wrongFluid(tool)){
-            builder.add(Component.translatable("etshtinker.tool.tooltip.powerfactor").append(":"+String.valueOf(Math.max(1, Math.round(getToolFluidMultiplier((ToolStack) tool) * getFluidBaseComsumption(TANK_HELPER.getFluid(tool))*tool.getStats().getInt(etshtinkerToolStats.FLUIDMULTIPLIER)/tool.getStats().get(etshtinkerToolStats.FLUID_EFFICIENCY))))).append(" mB").withStyle(ChatFormatting.GOLD));
+            builder.add(Component.translatable("etshtinker.tool.tooltip.powerfactor").append(":"+String.valueOf(Math.max(1, Math.round(Math.max(18,getToolFluidMultiplier((ToolStack) tool)) * getFluidBaseComsumption(TANK_HELPER.getFluid(tool))*tool.getStats().getInt(etshtinkerToolStats.FLUIDMULTIPLIER)/tool.getStats().get(etshtinkerToolStats.FLUID_EFFICIENCY))))).append(" mB").withStyle(ChatFormatting.GOLD));
             builder.add(Component.translatable("etshtinker.tool.tooltip.effectivefluid").append(":"+String.format("%.001f",getFluidDamage(TANK_HELPER.getFluid(tool).getFluid()))).withStyle(ChatFormatting.GREEN));
             builder.add(Component.translatable("etshtinker.tool.tooltip.fluid_consumption").append(":"+String.valueOf(getFluidBaseComsumption(TANK_HELPER.getFluid(tool)))).append(" mB").withStyle(ChatFormatting.YELLOW));
             if (getFluidSpecial(TANK_HELPER.getFluid(tool).getFluid())!=null){

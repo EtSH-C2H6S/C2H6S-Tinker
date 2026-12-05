@@ -4,6 +4,8 @@ import com.c2h6s.etshtinker.Modifiers.*;
 import com.c2h6s.etshtinker.Modifiers.Armor.*;
 import com.c2h6s.etshtinker.Modifiers.IonizedCannon.*;
 import com.c2h6s.etshtinker.Modifiers.PlasmaSaber.*;
+import slimeknights.tconstruct.library.modifiers.Modifier;
+import slimeknights.tconstruct.library.modifiers.impl.NoLevelsModifier;
 import slimeknights.tconstruct.library.modifiers.util.ModifierDeferredRegister;
 import slimeknights.tconstruct.library.modifiers.util.StaticModifier;
 
@@ -125,6 +127,9 @@ public class EtshtinkerModifiers {
     public static final StaticModifier<PlasmaBlade> PLASMA_BLADE_MODIFIER = MODIFIERS.register("plasma_blade", PlasmaBlade::new);
     public static final StaticModifier<EchoSlash> ECHO_SLASH = MODIFIERS.register("echo_slash", EchoSlash::new);
     public static final StaticModifier<ModularModification> MODULAR_MODIFICATION = MODIFIERS.register("modular_modification", ModularModification::new);
+    public static final StaticModifier<NoLevelsModifier> SWIFT_ECHO = MODIFIERS.register("swift_echo", NoLevelsModifier::new);
+    public static final StaticModifier<NoLevelsModifier> WAVE_REFRACTION = MODIFIERS.register("wave_refraction", NoLevelsModifier::new);
+    public static final StaticModifier<IonFocusing> ION_FOCUSING = MODIFIERS.register("ion_focusing", IonFocusing::new);
 
     public class etshMekModifier{
         public static ModifierDeferredRegister MODIFIERS = ModifierDeferredRegister.create(MOD_ID);

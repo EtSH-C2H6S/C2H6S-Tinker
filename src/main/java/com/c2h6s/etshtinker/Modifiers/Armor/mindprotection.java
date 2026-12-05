@@ -6,6 +6,7 @@ import com.hoshino.cti.content.entityTicker.EntityTickerInstance;
 import com.hoshino.cti.content.entityTicker.EntityTickerManager;
 import com.hoshino.cti.library.modifier.hooks.OnHoldingPreventDeathHook;
 import com.hoshino.cti.register.CtiEntityTickers;
+import com.hoshino.cti.register.CtiModifiers;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -34,6 +35,7 @@ import org.jetbrains.annotations.Nullable;
 import slimeknights.mantle.client.TooltipKey;
 import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
+import slimeknights.tconstruct.library.modifiers.modules.build.ModifierTraitModule;
 import slimeknights.tconstruct.library.modifiers.modules.technical.ArmorLevelModule;
 import slimeknights.tconstruct.library.module.ModuleHookMap;
 import slimeknights.tconstruct.library.tools.capability.TinkerDataCapability;
@@ -59,6 +61,7 @@ public class mindprotection extends EtshModifieriii implements OnHoldingPreventD
     protected void registerHooks(ModuleHookMap.Builder builder) {
         super.registerHooks(builder);
         builder.addModule(new ArmorLevelModule(key, false, (TagKey)null));
+        builder.addModule(new ModifierTraitModule(new ModifierEntry(CtiModifiers.BRIGHTNESS_BOOST.getId(),1),true));
     }
     public boolean isNoLevels() {
         return true;
@@ -117,7 +120,6 @@ public class mindprotection extends EtshModifieriii implements OnHoldingPreventD
                 player.addEffect(new MobEffectInstance(CoreMobEffects.MAGIC_RESISTANCE.get(), 100, modilvl2, false, false));
             }
             player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 100, 0, false, false));
-            player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION,400,modilvl2,false,false));
             player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST,100,9*modilvl2,false,false));
             if (player.hasEffect(MobEffects.SLOW_FALLING)){
                 player.removeEffect(MobEffects.SLOW_FALLING);

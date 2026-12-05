@@ -7,6 +7,7 @@ import com.c2h6s.etshtinker.network.handler.packetHandler;
 import com.c2h6s.etshtinker.network.packet.FluidChamberSync;
 import com.c2h6s.etshtinker.network.packet.plasmaSlashPacket;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -80,7 +81,7 @@ public class ConstrainedPlasmaSaber extends ModifiableSwordItem {
     private void LeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
         if (event.getEntity() instanceof FakePlayer) return;
         if (event.getEntity() instanceof ServerPlayer serverPlayer&&event.getEntity().getMainHandItem().getItem() instanceof ConstrainedPlasmaSaber) {
-            createSlash(serverPlayer);
+            createSlash(serverPlayer,event.getPos());
         }
     }
 
@@ -100,8 +101,10 @@ public class ConstrainedPlasmaSaber extends ModifiableSwordItem {
         }
         return super.onLeftClickEntity(stack, player, target);
     }
-
     public static void createSlash(ServerPlayer player){
+        createSlash(player,null);
+    }
+    public static void createSlash(ServerPlayer player,@Nullable BlockPos clickedPos){
         if (!(player.getMainHandItem().getItem() instanceof ConstrainedPlasmaSaber)||player.getAttackStrengthScale(0)!=1){
             return;
         }
@@ -128,7 +131,12 @@ public class ConstrainedPlasmaSaber extends ModifiableSwordItem {
         slash.setDeltaMovement(player.getLookAngle());
         slash.setScale(scale);
         slash.setToolstack(tool);
+        slash.fuelUsed = fuel;
+        slash.fluidStack = fluidStack;
         slash.CriticalRate=tool.getStats().get(etshtinkerToolStats.CRITICAL_RATE);
+        if (clickedPos!=null){
+            slash.clickedBlockPos = clickedPos;
+        }
         double x =player.getLookAngle().x;
         double y =player.getLookAngle().y;
         double z =player.getLookAngle().z;
@@ -162,7 +170,7 @@ public class ConstrainedPlasmaSaber extends ModifiableSwordItem {
     }
 
     public static int getFuelCumsp(MeltingFuel fuel,Fluid fluid,IToolStackView tool){
-        return (int) Math.max( fuel.getAmount(fluid)*getToolFluidMultiplier((ToolStack) tool)*10/(fuel.getDuration()*tool.getStats().get(etshtinkerToolStats.FLUID_EFFICIENCY)),1);
+        return (int) Math.max( fuel.getAmount(fluid) * Math.max(6,getToolFluidMultiplier((ToolStack) tool)) * 10/(fuel.getDuration()*tool.getStats().get(etshtinkerToolStats.FLUID_EFFICIENCY)),1);
     }
 
 

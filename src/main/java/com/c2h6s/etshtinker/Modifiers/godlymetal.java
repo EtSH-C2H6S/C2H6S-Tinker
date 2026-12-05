@@ -3,6 +3,7 @@ package com.c2h6s.etshtinker.Modifiers;
 import cofh.core.init.CoreMobEffects;
 import com.c2h6s.etshtinker.Entities.damageSources.playerThroughSource;
 import com.c2h6s.etshtinker.Modifiers.modifiers.EtshModifieriii;
+import com.hoshino.cti.register.CtiModifiers;
 import com.hoshino.cti.util.DamageSourceUtil;
 import mekanism.api.MekanismAPI;
 import net.minecraft.world.damagesource.DamageSource;
@@ -21,6 +22,7 @@ import org.jetbrains.annotations.Nullable;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.modifiers.hook.behavior.ToolDamageModifierHook;
+import slimeknights.tconstruct.library.modifiers.modules.build.ModifierTraitModule;
 import slimeknights.tconstruct.library.module.ModuleHookMap;
 import slimeknights.tconstruct.library.tools.context.ToolAttackContext;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
@@ -63,7 +65,6 @@ public class godlymetal extends EtshModifieriii implements ToolDamageModifierHoo
                 player.addEffect(new MobEffectInstance(CoreMobEffects.MAGIC_RESISTANCE.get(), 400, modilvl2, false, false));
             }
             player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 400, 0, false, false));
-            player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION,400,modilvl2,false,false));
             player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST,400,9*modilvl2,false,false));
         }
     }
@@ -90,6 +91,7 @@ public class godlymetal extends EtshModifieriii implements ToolDamageModifierHoo
     protected void registerHooks(ModuleHookMap.Builder builder) {
         super.registerHooks(builder);
         builder.addHook(this, ModifierHooks.TOOL_DAMAGE);
+        builder.addModule(new ModifierTraitModule(new ModifierEntry(CtiModifiers.BRIGHTNESS_BOOST.getId(),1),true));
     }
 
     @Override

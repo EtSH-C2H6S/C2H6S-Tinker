@@ -1,6 +1,10 @@
 package com.c2h6s.etshtinker.Modifiers;
 
 import com.c2h6s.etshtinker.Modifiers.modifiers.EtshModifieriii;
+import com.hoshino.cti.api.interfaces.IModifierWithSpecialDesc;
+import com.hoshino.cti.content.entityTicker.EntityTickerInstance;
+import com.hoshino.cti.content.entityTicker.EntityTickerManager;
+import com.hoshino.cti.register.CtiEntityTickers;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -12,20 +16,31 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ModifierNBT;
 import slimeknights.tconstruct.library.tools.nbt.NamespacedNBT;
 
-public class ModifierAtomicDecompose extends EtshModifieriii {
+import java.util.List;
+
+public class ModifierAtomicDecompose extends EtshModifieriii implements IModifierWithSpecialDesc {
     @Override
     public void afterMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damageDealt) {
         LivingEntity target =context.getLivingTarget();
-        if (target!=null&&context.isFullyCharged()&&target.getPersistentData().getInt("atomic_dec")<=640&&!(target instanceof Player)){
-            target.getPersistentData().putInt("atomic_dec",target.getPersistentData().getInt("atomic_dec")+20*modifier.getLevel());
+        if (target!=null&&context.isFullyCharged()&&!(target instanceof Player)&&context.getAttacker() instanceof Player player){
+            EntityTickerManager.getInstancePlayerSpecific(target,player.getUUID()).addTicker(
+                    new EntityTickerInstance(CtiEntityTickers.ATOMIC_DECOMPOSE.get(),(context.isCritical()?2:1) * modifier.getLevel(),200),Integer::sum,Integer::max
+            );
         }
     }
 
     @Override
     public boolean modifierOnProjectileHitEntity(ModifierNBT modifiers, NamespacedNBT persistentData, ModifierEntry modifier, Projectile projectile, EntityHitResult hit, @Nullable LivingEntity attacker, @Nullable LivingEntity target) {
-        if (attacker!=null && target!=null&&target.getPersistentData().getInt("atomic_dec")<=80&&!(target instanceof Player)){
-            target.getPersistentData().putInt("atomic_dec",target.getPersistentData().getInt("atomic_dec")+10*modifier.getLevel());
+        if (attacker instanceof Player player && target!=null&&!(target instanceof Player)&&RANDOM.nextFloat()<0.25f){
+            EntityTickerManager.getInstancePlayerSpecific(target,player.getUUID()).addTicker(
+                    new EntityTickerInstance(CtiEntityTickers.ATOMIC_DECOMPOSE.get(), modifier.getLevel(),200),Integer::sum,Integer::max
+            );
         }
         return false;
+    }
+
+    @Override
+    public List<String> getDesc() {
+        return List.of("info.cti.chaotic_damage");
     }
 }

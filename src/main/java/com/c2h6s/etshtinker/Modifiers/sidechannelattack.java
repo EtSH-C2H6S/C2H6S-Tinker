@@ -20,16 +20,17 @@ public class sidechannelattack extends EtshModifieriii {
         int lvl =tool.getModifierLevel(this);
         if (lvl>0&&entity instanceof LivingEntity target&&attacker instanceof Player player){
             target.invulnerableTime=0;
-            target.hurt(DamageSource.playerAttack(player),Math.min(40,0.025f*lvl*(target.getMaxHealth()-target.getHealth())));
+            target.hurt(DamageSource.playerAttack(player),Math.min(80,0.025f*lvl*(target.getMaxHealth()-target.getHealth())));
             target.invulnerableTime=0;
         }
     }
     public boolean modifierOnProjectileHitEntity(ModifierNBT modifiers, NamespacedNBT persistentData, ModifierEntry modifier, Projectile projectile, EntityHitResult hit, @javax.annotation.Nullable LivingEntity attacker, @javax.annotation.Nullable LivingEntity target) {
         int lvl =modifiers.getLevel(this.getId());
         if (modifier.getLevel()>0&&target!=null&&attacker instanceof Player player){
+            var it = target.invulnerableTime;
             target.invulnerableTime=0;
-            target.hurt(DamageSource.playerAttack(player),Math.min(40,0.025f*lvl*(target.getMaxHealth()-target.getHealth())));
-            target.invulnerableTime=0;
+            target.hurt(DamageSource.playerAttack(player),Math.min(8,0.0025f*lvl*(target.getMaxHealth()-target.getHealth())));
+            target.invulnerableTime=it;
         }
         return false;
     }

@@ -45,9 +45,15 @@ public class warpattack extends EtSTBaseModifier implements LeftClickModifierHoo
 
     @Override
     public void onLeftClickEmpty(IToolStackView tool, ModifierEntry entry, Player player, Level level, EquipmentSlot equipmentSlot) {
-        if (player.getAttackStrengthScale(0)>0.8){
-            packetHandler.INSTANCE.sendToServer(new warpattackPacket(false));
+        if (player instanceof ServerPlayer serverPlayer&&player.getAttackStrengthScale(0)>0.8){
+            tryWarp(serverPlayer, (ToolStack) tool,InteractionHand.MAIN_HAND);
         }
+    }
+
+    @Override
+    public void onLeftClickEntity(IToolStackView tool, ModifierEntry entry, Player player, Level level, EquipmentSlot equipmentSlot, Entity target) {
+        if (player instanceof ServerPlayer serverPlayer&&player.getAttackStrengthScale(0)>0.8)
+            tryWarp(serverPlayer, (ToolStack) tool,InteractionHand.MAIN_HAND);
     }
 
     @Override
@@ -65,13 +71,6 @@ public class warpattack extends EtSTBaseModifier implements LeftClickModifierHoo
         int lvl = tool.getModifierLevel(EtshtinkerModifiers.warpattack_STATIC_MODIFIER.get());
         if (hand == InteractionHand.MAIN_HAND) {
             meleSpecialAttackUtil.createWarp(player, lvl * 8f, tool.getStats().get(ToolStats.ATTACK_DAMAGE) * lvl, tool,hand);
-        }
-    }
-
-    @Override
-    public void postMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damage) {
-        if (context.getPlayerAttacker()!=null&&!context.isExtraAttack()&&context.isFullyCharged()) {
-            warpattack.tryWarp(context.getPlayerAttacker(), (ToolStack) tool,context.getHand());
         }
     }
 

@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import slimeknights.mantle.client.TooltipKey;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
@@ -29,6 +30,11 @@ import static com.c2h6s.etshtinker.etshtinker.MOD_ID;
 import static com.c2h6s.etshtinker.init.ItemReg.etshtinkerMekansimMaterial.anti_neutronium;
 
 public class reactiveannihlarmor extends EtshModifieriii implements DurabilityDisplayModifierHook {
+    @Override
+    public int getPriority() {
+        return Integer.MIN_VALUE;
+    }
+
     private final ResourceLocation antineutron = new ResourceLocation(MOD_ID, "antineutron");
     public void onModifierRemoved(IToolStackView tool) {
         tool.getPersistentData().remove(antineutron);
@@ -50,12 +56,9 @@ public class reactiveannihlarmor extends EtshModifieriii implements DurabilityDi
         return  0xEE0000 ;
     }
     public reactiveannihlarmor(){
-        MinecraftForge.EVENT_BUS.addListener(this::livinghurtevent);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST,this::livinghurtevent);
     }
     private void livinghurtevent(LivingHurtEvent event) {
-        if (event.getSource() instanceof EntityDamageSource entityDamageSource&&entityDamageSource.isThorns()){
-            return;
-        }
         LivingEntity living = event.getEntity();
         Entity entity =event.getSource().getEntity();
         if (living instanceof Player player){
@@ -89,6 +92,8 @@ public class reactiveannihlarmor extends EtshModifieriii implements DurabilityDi
                                     if (event.getEntity()==event.getSource().getEntity()){
                                         return;
                                     }
+                                    if (event.getSource() instanceof EntityDamageSource source&&source.isThorns())
+                                        return;
                                     annihilateexplosionentity explode =new annihilateexplosionentity(etshtinkerEntity.annihilateexplosionentity.get(),player.getLevel());
                                     if (entity instanceof LivingEntity attacker){
                                         explode.target =attacker;

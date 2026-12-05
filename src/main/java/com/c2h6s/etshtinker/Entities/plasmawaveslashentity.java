@@ -1,8 +1,11 @@
 package com.c2h6s.etshtinker.Entities;
 
+import com.c2h6s.etshtinker.init.EtshtinkerModifiers;
 import com.c2h6s.etshtinker.init.etshtinkerEffects;
 import com.c2h6s.etshtinker.init.ItemReg.etshtinkerItems;
+import com.hoshino.cti.content.elementalSystem.ElementalHandler;
 import com.hoshino.cti.util.AttackUtil;
+import com.hoshino.cti.util.EntityUtil;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -60,8 +63,8 @@ public class plasmawaveslashentity extends ItemProjectile {
                 if (tool != null) {
                     entity.invulnerableTime = 0;
                     AttackUtil.attackEntity(tool, player, InteractionHand.MAIN_HAND, entity, () -> 1, !notExtra, EquipmentSlot.MAINHAND,false,-1,amplifier);
+                    EntityUtil.inflictBurnt(player,entity,tool,100*amplifier*tool.getModifierLevel(EtshtinkerModifiers.plasmawaveslashmodifier_STATIC_MODIFIER.getId()));
                 }
-                entity.setSecondsOnFire(65535);
                 entity.forceAddEffect(new MobEffectInstance(etshtinkerEffects.ionized.get(), 1000, 3, false, false), player);
             }
         }

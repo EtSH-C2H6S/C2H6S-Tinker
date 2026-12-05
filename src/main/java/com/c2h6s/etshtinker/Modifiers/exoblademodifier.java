@@ -15,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -86,14 +87,11 @@ public class exoblademodifier extends EtshModifieriii implements RequirementsMod
             summonScattererExoslash(player);
         }
     }
-    public void afterMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damageDealt){
-        if (context.getPlayerAttacker() instanceof ServerPlayer serverPlayer &&!context.isExtraAttack()&&context.isFullyCharged()) {
-            exoblademodifier.summonScattererExoslash(serverPlayer);
-            if (context.getTarget() instanceof LivingEntity living&&context.getAttacker() instanceof Player player){
-                living.invulnerableTime=0;
-                living.hurt(playerThroughSource.PlayerQuark(player,damageDealt/2),damageDealt/2);
-                living.getPersistentData().putInt("quark_disassemble",living.getPersistentData().getInt("quark_disassemble")+40);
-            }
+
+    @Override
+    public void onLeftClickEntity(IToolStackView tool, ModifierEntry entry, Player player, Level level, EquipmentSlot equipmentSlot, Entity target) {
+        if (!level.isClientSide&&player.getAttackStrengthScale(0)>0.8){
+            summonScattererExoslash(player);
         }
     }
 

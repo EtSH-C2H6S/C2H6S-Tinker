@@ -2,6 +2,7 @@ package com.c2h6s.etshtinker.Modifiers;
 
 import cofh.core.init.CoreMobEffects;
 import com.c2h6s.etshtinker.Modifiers.modifiers.EtshModifieriii;
+import com.hoshino.cti.register.CtiModifiers;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -20,6 +21,8 @@ import net.minecraftforge.event.entity.living.MobEffectEvent;
 import net.minecraftforge.eventbus.api.Event;
 import org.jetbrains.annotations.Nullable;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
+import slimeknights.tconstruct.library.modifiers.modules.build.ModifierTraitModule;
+import slimeknights.tconstruct.library.module.ModuleHookMap;
 import slimeknights.tconstruct.library.tools.context.ToolAttackContext;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
@@ -30,6 +33,12 @@ import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import static com.c2h6s.etshtinker.util.vecCalc.getMold;
 
 public class nightsenhance extends EtshModifieriii {
+    @Override
+    protected void registerHooks(ModuleHookMap.Builder builder) {
+        super.registerHooks(builder);
+        builder.addModule(new ModifierTraitModule(new ModifierEntry(CtiModifiers.BRIGHTNESS_BOOST.getId(),1),true));
+    }
+
     public nightsenhance(){
         MinecraftForge.EVENT_BUS.addListener(this::onmobfindtarget);
         MinecraftForge.EVENT_BUS.addListener(this::onapplyeffect);
@@ -70,7 +79,6 @@ public class nightsenhance extends EtshModifieriii {
 
     public void modifierOnInventoryTick(IToolStackView tool, ModifierEntry modifier, Level level, LivingEntity holder, int itemSlot, boolean isSelected, boolean isCorrectSlot, ItemStack itemStack) {
         if (modifier.getLevel()>1&&holder!=null){
-            holder.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION,400,0,false,false));
             holder.addEffect(new MobEffectInstance(CoreMobEffects.MAGIC_RESISTANCE.get(),400,0,false,false));
         }
     }

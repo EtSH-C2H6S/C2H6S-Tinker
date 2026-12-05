@@ -55,12 +55,18 @@ public class warpattackex extends EtSTBaseModifier implements RequirementsModifi
 
     @Override
     public void onLeftClickEmpty(IToolStackView tool, ModifierEntry entry, Player player, Level level, EquipmentSlot equipmentSlot) {
-        if (player.getAttackStrengthScale(0)>0.8)
-            packetHandler.INSTANCE.sendToServer(new warpattackPacket(true));
+        if (player instanceof ServerPlayer&&player.getAttackStrengthScale(0)>0.8)
+            tryWarp(player, (ToolStack) tool,InteractionHand.MAIN_HAND);
     }
 
     @Override
     public void onLeftClickBlock(IToolStackView tool, ModifierEntry entry, Player player, Level level, EquipmentSlot equipmentSlot, BlockState state, BlockPos pos) {
+        if (player instanceof ServerPlayer&&player.getAttackStrengthScale(0)>0.8)
+            tryWarp(player, (ToolStack) tool,InteractionHand.MAIN_HAND);
+    }
+
+    @Override
+    public void onLeftClickEntity(IToolStackView tool, ModifierEntry entry, Player player, Level level, EquipmentSlot equipmentSlot, Entity target) {
         if (player instanceof ServerPlayer&&player.getAttackStrengthScale(0)>0.8)
             tryWarp(player, (ToolStack) tool,InteractionHand.MAIN_HAND);
     }
@@ -85,13 +91,6 @@ public class warpattackex extends EtSTBaseModifier implements RequirementsModifi
         int lvl = tool.getModifierLevel(EtshtinkerModifiers.warpattackEX_STATIC_MODIFIER.get());
         if (hand == InteractionHand.MAIN_HAND) {
             meleSpecialAttackUtil.createWarpEx(player, lvl * 8f, tool.getStats().get(ToolStats.ATTACK_DAMAGE) * lvl, tool,hand);
-        }
-    }
-
-    @Override
-    public void postMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damage) {
-        if (context.getPlayerAttacker()!=null&&!context.isExtraAttack()&&context.isFullyCharged()) {
-            warpattackex.tryWarp(context.getPlayerAttacker(), (ToolStack) tool,context.getHand());
         }
     }
 

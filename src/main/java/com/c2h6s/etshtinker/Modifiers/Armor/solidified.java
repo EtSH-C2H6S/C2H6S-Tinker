@@ -26,8 +26,8 @@ public class solidified extends EtshModifieriii implements ToolStatsModifierHook
         ToolStats.DURABILITY.multiply(builder,1+0.5*modifier.getLevel());
     }
     public float modifierDamageTaken(IToolStackView tool, ModifierEntry modifier, EquipmentContext context, EquipmentSlot slotType, DamageSource source, float amount, boolean isDirectDamage) {
-        if (tool.getModifierLevel(this)>0){
-            return amount*(1-0.05f*modifier.getLevel());
+        if (tool.getModifierLevel(this)>0&&slotType.getType()== EquipmentSlot.Type.ARMOR){
+            return amount*(1-0.05f * Math.min(modifier.getLevel(),8));
         }
         return amount;
     }

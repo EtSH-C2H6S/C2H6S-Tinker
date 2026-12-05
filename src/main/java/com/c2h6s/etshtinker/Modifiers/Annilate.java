@@ -55,7 +55,7 @@ public class Annilate extends EtshModifieriii {
     }
 
     public float beforeMeleeHit(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float damage, float baseKnockback, float knockback){
-        if (context.getAttacker() instanceof FakePlayer){
+        if (context.getAttacker() instanceof FakePlayer||!(context.getAttacker() instanceof Player)){
             return knockback;
         }
         LivingEntity attacker =context.getAttacker();

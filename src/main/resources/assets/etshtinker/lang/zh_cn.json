@@ -123,7 +123,7 @@
 
   "modifier.etshtinker.ultradenseex": "究极致密",
   "modifier.etshtinker.ultradenseex.flavor": "组成它的粒子好像是被钉死了，一点缝隙都没有",
-  "modifier.etshtinker.ultradenseex.description":"攻击时使工具额外计算一次增伤。",
+  "modifier.etshtinker.ultradenseex.description":"令每级15%（最大75%）的近战伤害二次计算词条增伤。",
 
   "modifier.etshtinker.extraweight": "万吨沉重EX",
   "modifier.etshtinker.extraweight.flavor": "泰山压顶",
@@ -155,11 +155,11 @@
 
   "modifier.etshtinker.warpengine": "曲率引擎",
   "modifier.etshtinker.warpengine.flavor": "“曲率引擎启动”",
-  "modifier.etshtinker.warpengine.description":"手持时右键蓄力进入曲率航行模式，左键攻击即退出曲率航行模式。曲率航行模式下你会无视重力和方块碰撞并逐渐加速，等级越高速度越快。",
+  "modifier.etshtinker.warpengine.description":"手持时右键蓄力进入曲率航行模式，左键攻击即退出曲率航行模式。曲率航行模式下你会无视重力和方块碰撞并朝前方快速移动。",
 
   "modifier.etshtinker.warpingenhance": "曲率突击",
   "modifier.etshtinker.warpingenhance.flavor": "折跃——进攻",
-  "modifier.etshtinker.warpingenhance.description":"曲率航行模式结束的瞬间对触及半径内离你最近的生物造成伤害，伤害与曲率航行速度有关。",
+  "modifier.etshtinker.warpingenhance.description":"结束曲率引擎的瞬间若以真近战命中目标则在目标身上额外释放离子斩击。",
 
   "modifier.etshtinker.solidex": "超坚硬",
   "modifier.etshtinker.solidex.flavor": "其实就是不需要前置的不毁",
@@ -167,7 +167,7 @@
 
   "modifier.etshtinker.plasmawaveslashmodifier": "等离子波动斩",
   "modifier.etshtinker.plasmawaveslashmodifier.flavor": "等离子狂欢！",
-  "modifier.etshtinker.plasmawaveslashmodifier.description":"按住右键蓄力，释放时挥舞出一道无限穿透、穿墙、无视无敌帧的等离子剑气。",
+  "modifier.etshtinker.plasmawaveslashmodifier.description":"按住右键蓄力，释放强力等离子剑气，造成武器伤害并叠加每级100灼伤。",
 
   "modifier.etshtinker.plasmarrow": "等离子矢",
   "modifier.etshtinker.plasmarrow.flavor": "化无形为有形",
@@ -175,11 +175,11 @@
 
   "modifier.etshtinker.iluminate": "外发光",
   "modifier.etshtinker.iluminate.flavor": "不再畏惧黑暗！",
-  "modifier.etshtinker.iluminate.description":"使自己获得夜视效果，手持时攻击敌人施加发光效果，穿着时对攻击者施加发光效果。",
+  "modifier.etshtinker.iluminate.description":"使自己能在黑暗环境看清，手持时攻击敌人施加发光效果，穿着时对攻击者施加发光效果。",
 
   "modifier.etshtinker.sidechannelattack": "侧信道攻击",
   "modifier.etshtinker.sidechannelattack.flavor": "众所周知，生物电也是电信号",
-  "modifier.etshtinker.sidechannelattack.description":"攻击无视无敌帧，并附带0.025*属性等级倍于目标已损生命值的额外伤害（最大40）。",
+  "modifier.etshtinker.sidechannelattack.description":"近战攻击无视无敌帧，并附带0.025*属性等级倍于目标已损生命值的额外伤害（最大80，远程仅生效1/10）。",
 
   "modifier.etshtinker.shattered": "碎裂",
   "modifier.etshtinker.shattered.flavor": "破甲！",
@@ -235,7 +235,7 @@
 
   "modifier.etshtinker.blitzdefense": "震荡激化",
   "modifier.etshtinker.blitzdefense.flavor": "对流层的力量守护着你",
-  "modifier.etshtinker.blitzdefense.description":"获得25%独立闪避率，穿着时获得震荡抗性和夜视效果，受伤时获得速度和急迫效果",
+  "modifier.etshtinker.blitzdefense.description":"获得25%独立闪避率，穿着时获得震荡抗性并使自己能在黑暗环境看清，受伤时获得速度和急迫效果",
 
   "modifier.etshtinker.blizzdefense": "凛冰超导",
   "modifier.etshtinker.blizzdefense.flavor": "极寒之境的力量守护着你",
@@ -247,7 +247,7 @@
 
   "modifier.etshtinker.solidified": "硬化",
   "modifier.etshtinker.solidified.flavor": "稳如老狗",
-  "modifier.etshtinker.solidified.description":"每级增加25%护甲值、盔甲韧性、50%耐久度和5%伤害减免。",
+  "modifier.etshtinker.solidified.description":"每级增加25%护甲值、盔甲韧性、50%耐久度和5%（单件最大40%）伤害减免。",
 
   "modifier.etshtinker.phantomreforged": "灵质之锻",
   "modifier.etshtinker.phantomreforged.flavor": "万物皆有灵",
@@ -283,7 +283,7 @@
 
   "modifier.etshtinker.trinityblessing": "三重祝福",
   "modifier.etshtinker.trinityblessing.flavor": "三种简并态材料在你的帮助下成功地融合，它们为你的工具赐予了祝福。",
-  "modifier.etshtinker.trinityblessing.description":"你的所有攻击穿甲;\n你的工具正常使用不再消耗耐久，每级获得叠乘的33%大部分属性加成，当属性等级为3时，此增益改为67%",
+  "modifier.etshtinker.trinityblessing.description":"你的所有攻击穿甲;\n你的工具正常使用不再消耗耐久，每级获得叠乘的33%除攻速外大部分属性加成，当属性等级为3时，此增益改为67%",
 
   "modifier.etshtinker.trinitycurse": "三重诅咒",
   "modifier.etshtinker.trinitycurse.flavor": "以你的技术，无法操作这种坚硬无比的材料，它生气地对你降下诅咒",
@@ -343,7 +343,7 @@
 
   "modifier.etshtinker.nightsenhance": "暗影附层",
   "modifier.etshtinker.nightsenhance.flavor": "尽管扭曲了，但是这种能量依然强大",
-  "modifier.etshtinker.nightsenhance.description":"远离光源时攻击伤害加倍，反之攻击伤害减半但造成4次伤害。手持时免疫黑暗、致盲，等级超过2时获得夜视、魔力抗性效果。弱小的敌人不再敢于直视你。",
+  "modifier.etshtinker.nightsenhance.description":"远离光源时攻击伤害加倍，反之攻击伤害减半但造成4次伤害。手持时免疫黑暗、致盲，等级超过2时使自己能在黑暗环境看清，获得魔力抗性效果。弱小的敌人不再敢于直视你。",
 
   "modifier.etshtinker.nightsedge": "永夜之刃",
   "modifier.etshtinker.nightsedge.flavor": "是“原版”的!",
@@ -403,7 +403,7 @@
 
   "modifier.etshtinker.atomic_decompose": "原子分解",
   "modifier.etshtinker.atomic_decompose.flavor": "溃不成形！",
-  "modifier.etshtinker.atomic_decompose.description":"攻击时对目标施加可叠加的原子分解效果，造成百分比伤害。你的工具会像原子分解机一样无视方块的挖掘等级",
+  "modifier.etshtinker.atomic_decompose.description":"武器攻击时叠加原子分解异常状态，持续造成20点50%穿透比例的混沌伤害。叠加层数越高攻击频率越高但是消散速度也会增加。",
 
   "modifier.etshtinker.atomic_restructer": "原子再构",
   "modifier.etshtinker.atomic_restructer.flavor": "一即全，全即一",
@@ -477,10 +477,6 @@
   "modifier.etshtinker.tri_chroma.flavor": "有色金属",
   "modifier.etshtinker.tri_chroma.description":"增加1升级槽和1能力槽，攻击时附带抑影、发光并根据目标已损生命的10%（最大100）增加伤害。",
 
-  "modifier.etshtinker.plasma_blade": "粒子波",
-  "modifier.etshtinker.plasma_blade.flavor": "聚能成刃！",
-  "modifier.etshtinker.plasma_blade.description":"令回响斩击额外伤害触发词条的概率+25%，但是流体消耗增加400%。",
-
   "modifier.etshtinker.echo_slash": "回响斩击",
   "modifier.etshtinker.echo_slash.flavor": "一刀之后是下一刀",
   "modifier.etshtinker.echo_slash.description":"约束等离子阔剑的斩击会额外造成一次伤害。这次伤害仅有25%的概率触发词条效果。",
@@ -488,6 +484,22 @@
   "modifier.etshtinker.modular_modification": "模组改造",
   "modifier.etshtinker.modular_modification.flavor": "模块化是好设计",
   "modifier.etshtinker.modular_modification.description":"允许你在物品栏中使用离子化腔或储液器右键离子化射线炮来为其额外安装部件，获得部件所有词条和25%的部件属性增幅，但是攻击速度乘以0.75。使用工程师锤可以拆卸已安装的部件。",
+
+  "modifier.etshtinker.plasma_blade": "粒子波",
+  "modifier.etshtinker.plasma_blade.flavor": "聚能成刃！",
+  "modifier.etshtinker.plasma_blade.description":"约束等离子阔剑使用的燃料每有100℃，+1%回响斩击触发词条概率。",
+
+  "modifier.etshtinker.swift_echo": "短暂的残响",
+  "modifier.etshtinker.swift_echo.flavor": "短暂的残响",
+  "modifier.etshtinker.swift_echo.description":"无法回响的离子斩击额外打出一次。",
+
+  "modifier.etshtinker.wave_refraction": "“波”折",
+  "modifier.etshtinker.wave_refraction.flavor": "折射——光的一大基本特性",
+  "modifier.etshtinker.wave_refraction.description":"第一次回响的离子斩击触发一次武器词条的打空效果。",
+
+  "modifier.etshtinker.ion_focusing": "约束聚焦",
+  "modifier.etshtinker.ion_focusing.flavor": "用浓缩的等离子强化斩击威力",
+  "modifier.etshtinker.ion_focusing.description":"攻击伤害+100%，离子斩击的伤害变为1.75倍，-1回响斩击次数，-25%攻击速度。",
 
 
 

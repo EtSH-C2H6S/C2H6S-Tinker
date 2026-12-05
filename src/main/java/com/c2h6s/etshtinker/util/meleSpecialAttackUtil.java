@@ -37,7 +37,7 @@ public class meleSpecialAttackUtil {
         LivingEntity entity =getNearestLiEnt(radius,attacker,world);
         if (entity!=null){
             entity.invulnerableTime=0;
-            attackUtil.attackEntity(tool,attacker,hand,entity,()->1,true, Util.getSlotType(hand),damage,false,true,true,true,0);
+            attackUtil.attackEntity(tool,attacker,hand,entity,()->1,false, Util.getSlotType(hand),damage,false,true,true,true,0);
             entity.invulnerableTime=0;
             if (world instanceof ServerLevel)  {
                 ((ServerLevel)world).sendParticles(etshtinkerParticleType.slash.get(), entity.getX(), entity.getY() + 0.5 * entity.getBbHeight(), entity.getZ(), 1,0,0, 0, 0);
@@ -56,7 +56,7 @@ public class meleSpecialAttackUtil {
             List<Mob> list = attacker.getLevel().getEntitiesOfClass(Mob.class,new AABB(entity.getX()-6,entity.getY()-3,entity.getZ()-6,entity.getX()+6,entity.getY()+3,entity.getZ()+6));
             for (Mob mob:list) {
                 mob.invulnerableTime = 0;
-                attackUtil.attackEntity(tool, attacker, hand, mob, () -> 1, true, Util.getSlotType(hand), damage, true, true, true, true, 0);
+                attackUtil.attackEntity(tool, attacker, hand, mob, () -> 1, true, Util.getSlotType(hand), damage, false, true, true, true, 0);
                 mob.invulnerableTime = 0;
             }
         }

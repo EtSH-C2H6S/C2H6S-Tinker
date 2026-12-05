@@ -66,7 +66,7 @@ public class mentalism extends EtshModifieriii implements DamageBlockModifierHoo
         ModDataNBT nbt = tool.getPersistentData();
         if (EtSHrnd().nextFloat()<0.15f) return true;
         if (nbt.getInt(KEY_HURT_CD)<=0){
-            nbt.putInt(KEY_HURT_CD,30);
+            nbt.putInt(KEY_HURT_CD,15);
             return true;
         }
         return false;

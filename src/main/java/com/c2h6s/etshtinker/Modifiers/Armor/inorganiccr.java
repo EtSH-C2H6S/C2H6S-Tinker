@@ -35,10 +35,6 @@ public class inorganiccr extends EtshModifieriii {
             return;
         }
         if (entity instanceof LivingEntity attacker&& !(attacker instanceof Player)){
-            AttributeInstance instance =attacker.getAttribute(Attributes.ARMOR);
-            if (instance != null){
-                instance.setBaseValue(instance.getBaseValue()-amount);
-            }
             CompoundTag tag =attacker.getPersistentData();
             if (!tag.contains("dmg_amplifier")){
                 tag.putFloat("dmg_amplifier",1.25f);

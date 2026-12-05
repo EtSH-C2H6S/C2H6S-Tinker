@@ -51,7 +51,7 @@ public class warpengine extends EtshModifieriii implements GeneralInteractionMod
         if (tool.getPersistentData().getInt(warpdur)>0){
             return 1;
         }
-        return 10;
+        return 5;
     }
 
     public UseAnim getUseAction(IToolStackView tool, ModifierEntry modifier) {

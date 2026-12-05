@@ -2,6 +2,7 @@ package com.c2h6s.etshtinker.Modifiers.Armor;
 
 import cofh.core.init.CoreMobEffects;
 import com.c2h6s.etshtinker.Modifiers.modifiers.EtshModifieriii;
+import com.hoshino.cti.register.CtiModifiers;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -39,6 +40,7 @@ public class thermaldefense extends EtshModifieriii implements VolatileDataModif
     protected void registerHooks(ModuleHookMap.Builder builder) {
         super.registerHooks(builder);
         builder.addHook(this, ModifierHooks.TOOL_STATS,ModifierHooks.VOLATILE_DATA,ModifierHooks.DAMAGE_BLOCK);
+        builder.addModule(new ModifierTraitModule(new ModifierEntry(CtiModifiers.BRIGHTNESS_BOOST.getId(),1),true));
     }
 
     public float modifierDamageTaken(IToolStackView tool, ModifierEntry modifier, EquipmentContext context, EquipmentSlot slotType, DamageSource source, float amount, boolean isDirectDamage) {
@@ -72,7 +74,6 @@ public class thermaldefense extends EtshModifieriii implements VolatileDataModif
             player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE,400,modilvl2,false,false));
             player.addEffect(new MobEffectInstance(CoreMobEffects.LIGHTNING_RESISTANCE.get(),400,modilvl2,false,false));
             player.addEffect(new MobEffectInstance(CoreMobEffects.COLD_RESISTANCE.get(),400,modilvl2,false,false));
-            player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION,400,modilvl2,false,false));
         }
     }
 

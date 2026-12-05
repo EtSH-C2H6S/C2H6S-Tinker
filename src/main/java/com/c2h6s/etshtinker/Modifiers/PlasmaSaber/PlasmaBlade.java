@@ -11,21 +11,18 @@ import slimeknights.tconstruct.library.modifiers.impl.NoLevelsModifier;
 import slimeknights.tconstruct.library.module.ModuleHookMap;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 
-public class PlasmaBlade extends NoLevelsModifier implements PlasmaSlashCreateModifierHook, FluidConsumptionModifierHook {
+public class PlasmaBlade extends NoLevelsModifier implements PlasmaSlashCreateModifierHook {
     @Override
     protected void registerHooks(ModuleHookMap.Builder hookBuilder) {
         super.registerHooks(hookBuilder);
-        hookBuilder.addHook(this, etshtinkerHook.SLASH_CREATE,etshtinkerHook.FLUID_CONSUMPTION);
+        hookBuilder.addHook(this, etshtinkerHook.SLASH_CREATE);
     }
 
     @Override
     public PlasmaSlashEntity plasmaSlashCreate(IToolStackView tool, FluidStack fluidStack, ServerPlayer player, PlasmaSlashEntity slash) {
-        slash.echoTriggerChance +=0.25f;
+        if (slash.fuelUsed!=null){
+            slash.echoTriggerChance+=slash.fuelUsed.getTemperature()/10000f;
+        }
         return slash;
-    }
-
-    @Override
-    public int getFluidConsumption(IToolStackView tool, FluidStack fluidStack, Player player, int baseAmount, int amount) {
-        return amount+baseAmount*4;
     }
 }

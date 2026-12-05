@@ -2,6 +2,10 @@ package com.c2h6s.etshtinker.Modifiers;
 
 import com.c2h6s.etshtinker.Entities.plasmawaveslashentity;
 import com.c2h6s.etshtinker.Modifiers.modifiers.EtshModifieriii;
+import com.c2h6s.etshtinker.init.etshtinkerParticleType;
+import com.hoshino.cti.Modifier.genre.elemental.fiery.ReplacedHeatSword;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -24,9 +28,6 @@ import static com.c2h6s.etshtinker.init.etshtinkerEntity.*;
 import static com.c2h6s.etshtinker.util.vecCalc.*;
 
 public class plasmawaveslashmodifier extends EtshModifieriii implements GeneralInteractionModifierHook {
-    public boolean isNoLevels() {
-        return true;
-    }
     protected void registerHooks(ModuleHookMap.Builder builder){
         super.registerHooks(builder);
         builder.addHook(this, ModifierHooks.GENERAL_INTERACT);
@@ -41,12 +42,21 @@ public class plasmawaveslashmodifier extends EtshModifieriii implements GeneralI
     public int getUseDuration(IToolStackView tool, ModifierEntry modifier) {
         return 72000;
     }
+
+    @Override
+    public void onUsingTick(IToolStackView tool, ModifierEntry modifier, LivingEntity entity, int timeLeft) {
+        if (entity instanceof ServerPlayer player&&72000-timeLeft==(int)(20/ReplacedHeatSword.getOverHeatAttackSpeed(player))){
+            player.getLevel().sendParticles(etshtinkerParticleType.electric.get(), player.getX(), player.getY() + 0.5 * player.getBbHeight(), player.getZ(), 20, 1, 1, 1, 0.15);
+        }
+    }
+
     public void onStoppedUsing(IToolStackView tool, ModifierEntry modifier, LivingEntity entity, int timeLeft) {
-        float amplifier = Math.min(1.25F,(float) (72000-timeLeft)/8.0F);
-        if (entity instanceof Player player&&amplifier>=1){
-            OffhandCooldownTracker.applyCooldown(player,10);
-            this.createslash(player,amplifier,tool);
-            OffhandCooldownTracker.swingHand(player,InteractionHand.MAIN_HAND,false);
+        if (entity instanceof Player player){
+            float amplifier = Math.min(1.25F,(float) (72000-timeLeft)/(20/ReplacedHeatSword.getOverHeatAttackSpeed(player)));
+            if (amplifier>=1) {
+                this.createslash(player, amplifier, tool);
+                OffhandCooldownTracker.swingHand(player, InteractionHand.MAIN_HAND, false);
+            }
         }
     }
     public UseAnim getUseAction(IToolStackView tool, ModifierEntry modifier) {
@@ -55,6 +65,7 @@ public class plasmawaveslashmodifier extends EtshModifieriii implements GeneralI
     public void createslash(Player player, float amplifier, IToolStackView tool){
         if (player != null){
             Level world =player.level;
+            player.playSound(SoundEvents.PLAYER_ATTACK_SWEEP,1,1.25f);
             plasmawaveslashentity slash =new plasmawaveslashentity(plasmawaveslashEntity.get(),world);
             slash.notExtra = true;
             slash.amplifier = amplifier;

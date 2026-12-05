@@ -11,10 +11,6 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 
 public class ultradenseex extends EtshModifieriii {
     public static final ResourceLocation UDE_LOCATION = etshtinker.getResourceLoc("ultradenseex");
-    @Override
-    public boolean isNoLevels() {
-        return true;
-    }
 
     @Override
     public int getPriority() {
@@ -23,16 +19,18 @@ public class ultradenseex extends EtshModifieriii {
 
     @Override
     public float onGetMeleeDamage(IToolStackView tool, ModifierEntry modifier, ToolAttackContext context, float baseDamage, float damage) {
+        float boostedDamage = damage;
+        float percentage = Math.min(0.75f,0.15f*modifier.getLevel());
         if (!tool.getPersistentData().getBoolean(UDE_LOCATION)) {
             tool.getPersistentData().putBoolean(UDE_LOCATION, true);
             for (ModifierEntry entry : tool.getModifierList()) {
                 if (entry.getModifier() != modifier.getModifier()) {
-                    damage = entry.getHook(ModifierHooks.MELEE_DAMAGE).getMeleeDamage(tool, modifier, context, baseDamage, damage);
+                    boostedDamage = entry.getHook(ModifierHooks.MELEE_DAMAGE).getMeleeDamage(tool, modifier, context, damage, boostedDamage);
                 }
             }
         }
         tool.getPersistentData().putBoolean(UDE_LOCATION, false);
 
-        return damage;
+        return damage*(1-percentage)+boostedDamage*percentage;
     }
 }
