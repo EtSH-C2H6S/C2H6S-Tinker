@@ -1,7 +1,7 @@
 package com.c2h6s.etshtinker.Modifiers.modifiers;
 
 import com.c2h6s.etshtinker.Entities.PlasmaSlashEntity;
-import com.c2h6s.etshtinker.Entities.plasmaexplosionentity;
+import com.c2h6s.etshtinker.Entities.IonizedCannonProjectileEntity;
 import com.c2h6s.etshtinker.hooks.*;
 import com.c2h6s.etshtinker.init.etshtinkerHook;
 import net.minecraft.server.level.ServerPlayer;
@@ -40,20 +40,20 @@ public class etshmodifierFluidWeapon extends EtshModifieriii implements FluidCon
     }
 
     @Override
-    public void beforePlasmaExplosionHit(ToolStack tool, LivingEntity target, plasmaexplosionentity explosion, boolean isCritical) {
+    public void beforePlasmaExplosionHit(ToolStack tool, LivingEntity target, IonizedCannonProjectileEntity explosion, boolean isCritical) {
         this.modifierBeforePlasmaExplosionHit(tool,target,explosion,isCritical);
     }
     @Override
-    public void afterPlasmaExplosionHit(ToolStack tool, LivingEntity target, plasmaexplosionentity explosion, boolean isCritical) {
+    public void afterPlasmaExplosionHit(ToolStack tool, LivingEntity target, IonizedCannonProjectileEntity explosion, boolean isCritical) {
         this.modifierAfterPlasmaExplosionHit(tool,target,explosion,isCritical);
     }
     @Override
-    public void afterSpecialAttack(ToolStack tool, LivingEntity target, plasmaexplosionentity explosion, String special) {
+    public void afterSpecialAttack(ToolStack tool, LivingEntity target, IonizedCannonProjectileEntity explosion, String special) {
         this.modifierAfterSpecialAttack(tool,target,explosion,special);
     }
 
     @Override
-    public plasmaexplosionentity plasmaExplosionCreate(IToolStackView tool, FluidStack fluidStack, Player player, plasmaexplosionentity explosion,boolean primary) {
+    public IonizedCannonProjectileEntity plasmaExplosionCreate(IToolStackView tool, FluidStack fluidStack, Player player, IonizedCannonProjectileEntity explosion,boolean primary) {
         return this.onPlasmaExplosionCreate(tool,fluidStack,player,explosion);
     }
 
@@ -66,7 +66,7 @@ public class etshmodifierFluidWeapon extends EtshModifieriii implements FluidCon
         return slash;
     }
 
-    public plasmaexplosionentity onPlasmaExplosionCreate(IToolStackView tool, FluidStack fluidStack, Player player, plasmaexplosionentity explosion) {
+    public IonizedCannonProjectileEntity onPlasmaExplosionCreate(IToolStackView tool, FluidStack fluidStack, Player player, IonizedCannonProjectileEntity explosion) {
         return explosion;
     }
 
@@ -77,11 +77,11 @@ public class etshmodifierFluidWeapon extends EtshModifieriii implements FluidCon
     }
 
 
-    public void modifierBeforePlasmaExplosionHit(ToolStack tool, LivingEntity target, plasmaexplosionentity explosion, boolean isCritical) {
+    public void modifierBeforePlasmaExplosionHit(ToolStack tool, LivingEntity target, IonizedCannonProjectileEntity explosion, boolean isCritical) {
     }
-    public void modifierAfterPlasmaExplosionHit(ToolStack tool, LivingEntity target, plasmaexplosionentity explosion, boolean isCritical) {
+    public void modifierAfterPlasmaExplosionHit(ToolStack tool, LivingEntity target, IonizedCannonProjectileEntity explosion, boolean isCritical) {
     }
-    public void modifierAfterSpecialAttack(ToolStack tool, LivingEntity target, plasmaexplosionentity explosion, String special) {
+    public void modifierAfterSpecialAttack(ToolStack tool, LivingEntity target, IonizedCannonProjectileEntity explosion, String special) {
     }
 }
 

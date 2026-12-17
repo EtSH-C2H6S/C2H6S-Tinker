@@ -170,7 +170,7 @@ public class ConstrainedPlasmaSaber extends ModifiableSwordItem {
     }
 
     public static int getFuelCumsp(MeltingFuel fuel,Fluid fluid,IToolStackView tool){
-        return (int) Math.max( fuel.getAmount(fluid) * Math.max(6,getToolFluidMultiplier((ToolStack) tool)) * 10/(fuel.getDuration()*tool.getStats().get(etshtinkerToolStats.FLUID_EFFICIENCY)),1);
+        return (int) Math.max( fuel.getAmount(fluid) * Math.min(6,getToolFluidMultiplier((ToolStack) tool)) * 10/(fuel.getDuration()*tool.getStats().get(etshtinkerToolStats.FLUID_EFFICIENCY)),1);
     }
 
 

@@ -1,5 +1,6 @@
 package com.c2h6s.etshtinker.Modifiers.IonizedCannon;
 
+import com.c2h6s.etshtinker.Entities.IonizedCannonProjectileEntity;
 import com.c2h6s.etshtinker.Entities.plasmaexplosionentity;
 import com.c2h6s.etshtinker.Modifiers.modifiers.etshmodifierFluidWeapon;
 import net.minecraft.world.entity.player.Player;
@@ -13,8 +14,8 @@ public class Critical extends etshmodifierFluidWeapon {
     }
 
     @Override
-    public plasmaexplosionentity onPlasmaExplosionCreate(IToolStackView tool, FluidStack fluidStack, Player player, plasmaexplosionentity explosion) {
-        explosion.forcedCrit=true;
+    public IonizedCannonProjectileEntity onPlasmaExplosionCreate(IToolStackView tool, FluidStack fluidStack, Player player, IonizedCannonProjectileEntity explosion) {
+        explosion.setCritical(true);
         return explosion;
     }
 }

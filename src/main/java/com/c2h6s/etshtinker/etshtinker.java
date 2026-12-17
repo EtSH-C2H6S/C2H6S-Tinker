@@ -50,6 +50,7 @@ public class etshtinker {
         MinecraftForge.EVENT_BUS.register(new LivingEvents());
         etshtinkerItems.ITEMS.register(eventBus);
         etshtinkerItems.CAST.register(eventBus);
+        etshtinkerMenus.MENUS.register(eventBus);
         EtshtinkerModifiers.MODIFIERS.register(eventBus);
         etshtinkerFluids.FLUIDS.register(eventBus);
         etshtinkerBlocks.BLOCKS.register(eventBus);

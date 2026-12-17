@@ -1,5 +1,6 @@
 package com.c2h6s.etshtinker.init;
 
+import com.hoshino.cti.register.CtiEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraftforge.registries.RegistryObject;
@@ -34,7 +35,12 @@ public class etshtinkerEntity {
     public static final RegistryObject<EntityType<exoOrb>> exo_orb = ENTITIES.register("exo_orb", () -> EntityType.Builder.<exoOrb>of(exoOrb::new, MobCategory.MISC).sized(0.25F, 0.25F).setTrackingRange(4).setUpdateInterval(1).setCustomClientFactory((spawnEntity, world) -> new exoOrb(etshtinkerEntity.exo_orb.get(), world)).setShouldReceiveVelocityUpdates(true));
     public static final RegistryObject<EntityType<PoisonCloud>> poison_cloud = ENTITIES.register("poison_cloud", () -> EntityType.Builder.of(PoisonCloud::new, MobCategory.MISC).sized(0.01F, 0.01F).setTrackingRange(4).setUpdateInterval(1).setCustomClientFactory((spawnEntity, world) -> new PoisonCloud(etshtinkerEntity.poison_cloud.get(), world)).setShouldReceiveVelocityUpdates(true));
     public static final RegistryObject<EntityType<ExoSlashProjectile>> EXO_SLASH = ENTITIES.register("exo_slash", () -> EntityType.Builder.<ExoSlashProjectile>of(ExoSlashProjectile::new, MobCategory.MISC).sized(0.25F, 0.25F).setTrackingRange(4).setUpdateInterval(1).setCustomClientFactory((spawnEntity, world) -> new ExoSlashProjectile(world)).setShouldReceiveVelocityUpdates(true));
-
+    public static final RegistryObject<EntityType<IonizedLaserProjectile>> IONIZED_LASER = ENTITIES.register("ionized_laser",()->EntityType.Builder.<IonizedLaserProjectile>of(IonizedLaserProjectile::new, MobCategory.MISC)
+            .sized(0.01f,0.01f)
+            .setCustomClientFactory(((spawnEntity, level) -> new IonizedLaserProjectile(etshtinkerEntity.IONIZED_LASER.get(),level)))
+            .setTrackingRange(8)
+            .setShouldReceiveVelocityUpdates(true)
+            .setUpdateInterval(4));
     public static final RegistryObject<EntityType<PlasmaSlashEntity>> PLASMA_SLASH = ENTITIES.register("plasma_slash", () ->
             EntityType.Builder.<PlasmaSlashEntity>of(PlasmaSlashEntity::new, MobCategory.MISC).sized(3F, 0.1F)
                     .setTrackingRange(4).setUpdateInterval(10).setCustomClientFactory((spawnEntity, world) -> new PlasmaSlashEntity(world)).setShouldReceiveVelocityUpdates(true));

@@ -1,56 +1,82 @@
 package com.c2h6s.etshtinker.tools.item.tinker;
 
+import cofh.core.util.ProxyUtils;
+import com.c2h6s.etshtinker.Entities.IonizedCannonProjectileEntity;
+import com.c2h6s.etshtinker.etshtinker;
+import com.c2h6s.etshtinker.init.ItemReg.etshtinkerItems;
 import com.c2h6s.etshtinker.init.etshtinkerHook;
 import com.c2h6s.etshtinker.init.EtshtinkerModifiers;
 import com.c2h6s.etshtinker.init.etshtinkerToolStats;
 import com.c2h6s.etshtinker.Entities.plasmaexplosionentity;
 import com.c2h6s.etshtinker.init.etshtinkerEntity;
+import com.c2h6s.etshtinker.interfaces.IIonizedCannonModule;
+import com.c2h6s.etshtinker.interfaces.IIonizedCannonModuleItem;
+import com.c2h6s.etshtinker.menu.IonizedCannonModuleMenu;
 import com.c2h6s.etshtinker.network.handler.packetHandler;
 import com.c2h6s.etshtinker.network.packet.FluidChamberSync;
 import com.c2h6s.etshtinker.network.packet.IonizedCannonChargeSync;
+import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.BasicFunctionalModuleItem;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.common.util.FakePlayer;
+import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.network.NetworkHooks;
+import net.minecraftforge.registries.ForgeRegistries;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import slimeknights.mantle.client.TooltipKey;
 import slimeknights.tconstruct.common.TinkerTags;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
-import slimeknights.tconstruct.library.modifiers.hook.display.TooltipModifierHook;
+import slimeknights.tconstruct.library.tools.capability.ToolCapabilityProvider;
 import slimeknights.tconstruct.library.tools.capability.inventory.ToolInventoryCapability;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinition;
 import slimeknights.tconstruct.library.tools.helper.ToolDamageUtil;
 import slimeknights.tconstruct.library.tools.helper.TooltipBuilder;
-import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.item.ModifiableItem;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 import slimeknights.tconstruct.library.tools.stat.ToolStats;
 import slimeknights.tconstruct.library.utils.Util;
 
+import javax.annotation.Nonnull;
+
 import static com.c2h6s.etshtinker.Mapping.ionizerFluidMap.*;
+import static com.c2h6s.etshtinker.interfaces.IIonizedCannonModule.TICKS_NOT_AUTO_FIRE;
 import static com.c2h6s.etshtinker.util.vecCalc.*;
 
 
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Supplier;
 
 import static slimeknights.tconstruct.library.tools.capability.fluid.ToolTankHelper.TANK_HELPER;
 
@@ -58,15 +84,79 @@ public class IonizedCannon extends ModifiableItem {
     public IonizedCannon(Properties properties, ToolDefinition toolDefinition) {
         super(properties, toolDefinition);
     }
+    @Override
     public List<Component> getStatInformation(IToolStackView tool, @Nullable Player player, List<Component> tooltips, TooltipKey key, TooltipFlag tooltipFlag) {
         tooltips = this.getIonizedCannonStats(tool, player, tooltips, key, tooltipFlag);
         return tooltips;
+    }
+    public static final ResourceLocation KEY_CURRENT_MODULE = etshtinker.getResourceLoc("current_module");
+    public static final ResourceLocation KEY_AMMO = etshtinker.getResourceLoc("ammo");
+
+    public static void findNextModule(ItemStack stack,@Nullable Player player){
+        var tool = ToolStack.from(stack);
+        var toolData = tool.getPersistentData();
+        int currentIndex = toolData.getInt(KEY_CURRENT_MODULE);
+        var inventoryOptional = getModuleInventory(stack);
+        boolean newModuleFound = false;
+        if (inventoryOptional.isPresent()) {
+            var inventory = inventoryOptional.get();
+            for (int i=0;i<27;i++){
+                int index = currentIndex+i;
+                index%=27;
+                if (inventory.getSlot(index).moduleItem instanceof IIonizedCannonModuleItem){
+                    toolData.putInt(KEY_CURRENT_MODULE,index);
+                    newModuleFound = true;
+                    toolData.putInt(KEY_AMMO,0);
+                    break;
+                }
+            }
+        }
+        if (!newModuleFound&&player!=null){
+            ProxyUtils.setOverlayMessage(player,Component.literal("无可用模块").withStyle(ChatFormatting.RED));
+        }
+    }
+    public static IonizedCannonModuleSlot getOrFindModule(ItemStack stack,@Nullable Player player){
+        var tool = ToolStack.from(stack);
+        var toolData = tool.getPersistentData();
+        var inventoryOptional = getModuleInventory(stack);
+        if (inventoryOptional.isPresent()){
+            var inventory = inventoryOptional.get();
+            if (inventory.getSlot(toolData.getInt(KEY_CURRENT_MODULE)).isEmpty())
+                findNextModule(stack,player);
+            return inventory.getSlot(toolData.getInt(KEY_CURRENT_MODULE));
+        }
+        return IonizedCannonModuleSlot.empty(toolData.getInt(KEY_CURRENT_MODULE));
+    }
+
+    public static void findNextModule(IonizedCannonModuleInventory inventory,IToolStackView tool,@Nullable Player player) {
+        var toolData = tool.getPersistentData();
+        int currentIndex = toolData.getInt(KEY_CURRENT_MODULE);
+        boolean newModuleFound = false;
+        for (int i = 0; i < 27; i++) {
+            int index = currentIndex + i;
+            index %= 27;
+            if (inventory.getSlot(index).moduleItem instanceof IIonizedCannonModuleItem) {
+                toolData.putInt(KEY_CURRENT_MODULE, index);
+                newModuleFound = true;
+                toolData.putInt(KEY_AMMO,0);
+                break;
+            }
+        }
+        if (!newModuleFound && player != null) {
+            ProxyUtils.setOverlayMessage(player, Component.literal("无可用模块").withStyle(ChatFormatting.RED));
+        }
+    }
+    public static IonizedCannonModuleSlot getOrFindModule(IonizedCannonModuleInventory inventory,IToolStackView tool,@Nullable Player player){
+        var toolData = tool.getPersistentData();
+        if (inventory.getSlot(toolData.getInt(KEY_CURRENT_MODULE)).isEmpty())
+                findNextModule(inventory,tool,player);
+        return inventory.getSlot(toolData.getInt(KEY_CURRENT_MODULE));
     }
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean isSelected) {
         super.inventoryTick(stack,level,entity,slot,isSelected);
-        if (stack.getItem() instanceof IonizedCannon&&isSelected&&entity instanceof ServerPlayer player){
+        if (isSelected&&entity instanceof ServerPlayer player){
             ToolStack tool = ToolStack.from(stack);
             FluidStack fluidStack  = TANK_HELPER.getFluid(tool);
             int vol = TANK_HELPER.getCapacity(tool);
@@ -78,40 +168,96 @@ public class IonizedCannon extends ModifiableItem {
     }
 
 
+    public static int getConsumption(ToolStack tool,Player playerIn, FluidStack fluid,IonizedCannonModuleInventory inventory,IonizedCannonModuleSlot moduleSlot,IIonizedCannonModule module){
+        int consumption = (int) (getFluidConsumption(tool, fluid) * module.getFluidMultiplier(moduleSlot.boostLevel, tool, inventory, moduleSlot));
+        int baseConsumption = consumption;
+        for (var entry:tool.getModifierList()){
+            consumption = entry.getHook(etshtinkerHook.FLUID_CONSUMPTION).getFluidConsumption(tool,fluid,playerIn,baseConsumption,consumption);
+        }
+        return consumption;
+    }
+    public static void applyModuleCooldown(Player playerIn,ToolStack tool,BasicFunctionalModuleItem moduleItem,IIonizedCannonModule module,IonizedCannonModuleInventory inventory,IonizedCannonModuleSlot moduleSlot){
+        playerIn.getCooldowns().addCooldown(moduleItem, (int) (tool.getStats().getInt(etshtinkerToolStats.COOLDOWN)/module.getCooldownSpeed(moduleSlot.boostLevel,tool,inventory,moduleSlot)));
+    }
+
+    /**
+     * Right clicking this item inside the player inventory (with nothing on the cursor)
+     * opens the module inventory GUI.
+     */
+
+    @Override
+    public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack carried, Slot slot, ClickAction action, Player player, SlotAccess carriedAccess) {
+        if (action == ClickAction.SECONDARY && carried.isEmpty() && !(player.containerMenu instanceof IonizedCannonModuleMenu)) {
+            if (player instanceof ServerPlayer serverPlayer) {
+                int hostSlot = slot.getContainerSlot();
+                NetworkHooks.openScreen(serverPlayer, new SimpleMenuProvider(
+                        (id, inventory, p) -> new IonizedCannonModuleMenu(id, inventory, hostSlot),
+                        stack.getHoverName()), buf -> buf.writeVarInt(hostSlot));
+            }
+            return true;
+        }
+        return false;
+    }
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level worldIn, Player playerIn, InteractionHand hand) {
         ItemStack stack = playerIn.getItemInHand(hand);
-        if (playerIn instanceof FakePlayer){
-            return InteractionResultHolder.fail(stack);
-        }
-        if (hand==InteractionHand.OFF_HAND) return InteractionResultHolder.fail(stack);
-        ToolStack tool = ToolStack.from(stack);
-        if (tool.isBroken()){
-            return InteractionResultHolder.fail(stack);
-        }
-        FluidStack fluid = TANK_HELPER.getFluid(tool);
-        int consumption = Math.round(getToolFluidMultiplier(tool) * getFluidBaseComsumption(fluid));
-        consumption =Math.max(1,consumption);
-        consumption/=tool.getStats().get(etshtinkerToolStats.FLUID_EFFICIENCY);
         if (stack.getCount() > 1) {
             return InteractionResultHolder.pass(stack);
         }
-        if (!tool.isBroken()){
-            boolean enoughfluid =TANK_HELPER.getFluid(tool).getAmount()>consumption;
-            boolean iscreative =playerIn.isCreative();
-            if (!worldIn.isClientSide){
-                if(!iscreative&&!enoughfluid){
-                    return InteractionResultHolder.pass(stack);
-                }
-                if (!wrongFluid(tool)) {
-                    playerIn.startUsingItem(hand);
-                    return InteractionResultHolder.consume(stack);
+        if (playerIn instanceof FakePlayer) {
+            return InteractionResultHolder.fail(stack);
+        }
+        if (hand == InteractionHand.OFF_HAND) return InteractionResultHolder.fail(stack);
+        ToolStack tool = ToolStack.from(stack);
+        var toolData = tool.getPersistentData();
+        if (tool.isBroken()) {
+            return InteractionResultHolder.fail(stack);
+        }
+        var inventoryOptional = getModuleInventory(stack);
+        if (inventoryOptional.isEmpty()) return InteractionResultHolder.fail(stack);
+        var inventory = inventoryOptional.get();
+        var moduleSlot = getOrFindModule(inventory, tool, playerIn);
+        if (moduleSlot.isEmpty() || !(moduleSlot.moduleItem instanceof BasicFunctionalModuleItem moduleItem))
+            return InteractionResultHolder.fail(stack);
+        var module = moduleItem.getModule();
+        FluidStack fluid = TANK_HELPER.getFluid(tool);
+        boolean needCharging = module.needCharging(tool,inventory,moduleSlot);
+        boolean hasMagazine = module.hasMagazine(tool,inventory,moduleSlot);
+        int consumption = getConsumption(tool,playerIn,fluid,inventory,moduleSlot,module);
+        boolean iscreative = playerIn.isCreative();
+        boolean enoughfluid = fluid.getAmount() >= consumption;
+
+        if (hasMagazine&&!playerIn.getCooldowns().isOnCooldown(moduleItem)){
+            int ammo = toolData.getInt(KEY_AMMO);
+            int ammoToAdd = module.getMagazineSize(moduleSlot.boostLevel,tool,inventory,moduleSlot);
+            if (ammo<=0){
+                if (enoughfluid&&!wrongFluid(tool)){
+                    if (!iscreative)
+                        TANK_HELPER.setFluid(tool,new FluidStack(fluid, fluid.getAmount() - consumption));
+                    toolData.putInt(KEY_AMMO,ammo+ammoToAdd);
+                    applyModuleCooldown(playerIn,tool,moduleItem,module,inventory,moduleSlot);
                 }
             }
+        }
+        if (!needCharging){
+            createPlasmaExplosion(tool,stack,worldIn,playerIn,0,moduleItem,module,inventory,moduleSlot,ShootTypes.SHOOT_WITHOUT_CHARGE,consumption);
             return InteractionResultHolder.pass(stack);
         }
-        return new InteractionResultHolder<>(ToolInventoryCapability.tryOpenContainer(stack, tool, playerIn, Util.getSlotType(hand)), stack);
+        if (playerIn.getCooldowns().isOnCooldown(moduleItem))
+            return InteractionResultHolder.pass(stack);
+
+
+        if (!worldIn.isClientSide) {
+            if (!iscreative && !enoughfluid) {
+                return InteractionResultHolder.pass(stack);
+            }
+            if (!wrongFluid(tool)) {
+                playerIn.startUsingItem(hand);
+                return InteractionResultHolder.consume(stack);
+            }
+        }
+        return InteractionResultHolder.pass(stack);
     }
     @Override
     public UseAnim getUseAnimation(ItemStack stack) {
@@ -120,109 +266,132 @@ public class IonizedCannon extends ModifiableItem {
     @Override
     public int getUseDuration(ItemStack stack) {
         ToolStack tool = ToolStack.from(stack);
-        if (tool.getModifierLevel(EtshtinkerModifiers.autoionizing_STATIC_MODIFIER.get())>0){
-            return TANK_HELPER.getFluid(tool).getAmount() > tool.getStats().getInt(ToolStats.ATTACK_DAMAGE) ?Math.max (1,(int) (40 / tool.getStats().get(ToolStats.ATTACK_SPEED))) : 0;
-        }
-        return TANK_HELPER.getFluid(tool).getAmount() > tool.getStats().getInt(ToolStats.ATTACK_DAMAGE) ? 72000 : 0;
+        var toolData = tool.getPersistentData();
+        var inventoryOptional = getModuleInventory(stack);
+        if (inventoryOptional.isEmpty()) return TICKS_NOT_AUTO_FIRE;
+        var inventory = inventoryOptional.get();
+        var moduleSlot = getOrFindModule(inventory, tool, null);
+        if (moduleSlot.isEmpty() || !(moduleSlot.moduleItem instanceof BasicFunctionalModuleItem moduleItem))
+            return TICKS_NOT_AUTO_FIRE;
+        var module = moduleItem.getModule();
+        if (!module.isAutoFire(tool,inventory,moduleSlot))
+            return TICKS_NOT_AUTO_FIRE;
+
+        return module.getTicksMaxCharge(tool,inventory,moduleSlot,null);
     }
 
-    public int getFluidBaseComsumption(FluidStack fluidStack){
-        int amount =20;
-        Fluid fluid = fluidStack.getFluid();
-        if (fluid!=null){
-            if (fluid.builtInRegistryHolder().containsTag(TinkerTags.Fluids.SLIME_TOOLTIPS)){
-                amount=10;
-            }
-            if (fluid.builtInRegistryHolder().containsTag(TinkerTags.Fluids.SMALL_GEM_TOOLTIPS)){
-                amount=4;
-            }
-            if (fluid.builtInRegistryHolder().containsTag(TinkerTags.Fluids.LARGE_GEM_TOOLTIPS)){
-                amount=4;
-            }
-            if (fluid.builtInRegistryHolder().containsTag(TinkerTags.Fluids.METAL_TOOLTIPS)){
-                amount=3;
-            }
-        }
-        return amount;
+    public static int getFluidBaseComsumption(FluidStack fluidStack){
+        return BaseFluidConsumption(fluidStack.getFluid());
     }
 
     public static int BaseFluidConsumption(Fluid fluid){
-        int amount =20;
+        int amount =100;
         if (fluid!=null){
             if (fluid.builtInRegistryHolder().containsTag(TinkerTags.Fluids.SLIME_TOOLTIPS)){
-                amount=10;
+                amount=50;
             }
             if (fluid.builtInRegistryHolder().containsTag(TinkerTags.Fluids.SMALL_GEM_TOOLTIPS)){
-                amount=4;
+                amount=10;
             }
             if (fluid.builtInRegistryHolder().containsTag(TinkerTags.Fluids.LARGE_GEM_TOOLTIPS)){
-                amount=4;
+                amount=10;
             }
             if (fluid.builtInRegistryHolder().containsTag(TinkerTags.Fluids.METAL_TOOLTIPS)){
-                amount=3;
+                amount=9;
             }
         }
         return amount;
     }
 
-    public static float getDamageMultiplier(ToolStack tool){
-        return (1 + tool.getStats().get(etshtinkerToolStats.DAMAGEMULTIPLIER)) *getToolFluidMultiplier(tool);
+    public static float getDamageMultiplier(ToolStack tool,@Nullable Player player){
+        return (1 + tool.getStats().get(etshtinkerToolStats.DAMAGEMULTIPLIER)) * getToolAttackDamage(tool,player);
     }
 
-    public static float getToolFluidMultiplier(ToolStack tool){
+    public static float getToolAttackDamage(ToolStack tool,@Nullable Player player){
+        if (player!=null)
+            return (float) (1+player.getAttributeValue(Attributes.ATTACK_DAMAGE)*0.35f);
         return 1+tool.getStats().get(ToolStats.ATTACK_DAMAGE)*0.35f;
     }
 
-    public void createPlasmaExplosion(ItemStack stack, Level level, LivingEntity living, int timeLeft){
-        if (living instanceof ServerPlayer player){
-            packetHandler.sendToPlayer(new IonizedCannonChargeSync(0),player);
-        }
-        ToolStack tool = ToolStack.from(stack);
-        FluidStack fluidStack =TANK_HELPER.getFluid(tool);
-        Fluid fluid =fluidStack.getFluid();
-        int times =tool.getStats().getInt(etshtinkerToolStats.MULTIPLASMA);
-        int a =0;
-        int consumption = Math.round(Math.max(18,getToolFluidMultiplier(tool)) * getFluidBaseComsumption(fluidStack)/tool.getStats().getInt(etshtinkerToolStats.FLUIDMULTIPLIER));
-        consumption =Math.max(1,consumption);
-        consumption/=tool.getStats().get(etshtinkerToolStats.FLUID_EFFICIENCY);
-        while (a<=times) {
-            if (living instanceof Player player) {
-                for (ModifierEntry modifier : tool.getModifierList()) {
-                    consumption = modifier.getHook(etshtinkerHook.FLUID_CONSUMPTION).getFluidConsumption(tool, fluidStack, player, consumption, consumption);
-                }
-                if (timeLeft <= this.getUseDuration(stack) - (int) (40 / tool.getStats().get(ToolStats.ATTACK_SPEED)) && TANK_HELPER.getFluid(tool).getAmount() > consumption) {
+    public static int getFluidConsumption(ToolStack tool,FluidStack fluidStack){
+        float consumption = (float) IonizedCannon.getFluidBaseComsumption(fluidStack) / tool.getStats().getInt(etshtinkerToolStats.FLUIDMULTIPLIER);
+        consumption = Math.max(1, consumption);
+        return (int) Math.ceil(consumption);
+    }
 
-                    plasmaexplosionentity entity = new plasmaexplosionentity(etshtinkerEntity.plasmaexplosionentity.get(), level);
-                    if (tool.getStats().get(etshtinkerToolStats.SCATTER) > 0) {
-                        entity.rayVec3 = getScatteredVec3(living.getLookAngle().scale(tool.getStats().get(etshtinkerToolStats.PLASMARANGE)), Math.tan(tool.getStats().get(etshtinkerToolStats.SCATTER)));
-                    } else
-                        entity.rayVec3 = living.getLookAngle().scale(tool.getStats().get(etshtinkerToolStats.PLASMARANGE));
-                    entity.particle = getFluidparticle(fluid);
-                    entity.scale = tool.getStats().get(etshtinkerToolStats.SCALE);
-                    entity.damage = getFluidDamage(fluid) * getDamageMultiplier(tool);
-                    entity.tool = tool;
-                    entity.special = getFluidSpecial(fluid);
-                    entity.setPos(living.getEyePosition().x, living.getEyePosition().y - 0.5 * entity.getBbHeight(), living.getEyePosition().z);
-                    entity.setOwner(living);
-                    for (ModifierEntry modifier : tool.getModifierList()) {
-                        entity = modifier.getHook(etshtinkerHook.PLASMA_EXPLOSION_CREATE).plasmaExplosionCreate(tool, fluidStack, player, entity,a==0);
-                    }
-                    level.addFreshEntity(entity);
-                    living.playSound(SoundEvents.WARDEN_SONIC_BOOM, 1, 1);
-                    player.getCooldowns().addCooldown(stack.getItem(), tool.getStats().getInt(etshtinkerToolStats.COOLDOWN));
-                    FluidStack fluidStack2 = new FluidStack(TANK_HELPER.getFluid(tool), TANK_HELPER.getFluid(tool).getAmount() - consumption);
-                    TANK_HELPER.setFluid(tool, fluidStack2);
-                    ToolDamageUtil.damageAnimated(tool,1,player,InteractionHand.MAIN_HAND);
-                }
+    public void createPlasmaExplosion(ToolStack tool,ItemStack itemStack, Level level, Player player, int timeLeft,BasicFunctionalModuleItem moduleItem,IIonizedCannonModule module,IonizedCannonModuleInventory inventory,IonizedCannonModuleSlot moduleSlot,ShootTypes type,int consumption) {
+        FluidStack fluidStack = TANK_HELPER.getFluid(tool);
+        Fluid fluid = fluidStack.getFluid();
+        var toolData = tool.getPersistentData();
+        boolean hasMagazine = module.hasMagazine(tool,inventory,moduleSlot);
+        boolean canShoot = false;
+        if (module.isCustomFireLogic(tool,level,player,inventory,moduleSlot)||player.getCooldowns().isOnCooldown(moduleItem)) return;
+        if (type==ShootTypes.STOP_USING){
+            int ticksRequired = module.getTicksMaxCharge(tool,inventory,moduleSlot,player);
+            int totalTicks = itemStack.getUseDuration();
+            if (totalTicks-timeLeft<ticksRequired) return;
+        }
+        if (hasMagazine){
+            int ammo = toolData.getInt(KEY_AMMO);
+            if (ammo>0){
+                canShoot = true;
+                toolData.putInt(KEY_AMMO,ammo-1);
             }
-            else break;
-            a++;
+        }
+        if (!canShoot && !hasMagazine && fluidStack.getAmount() >= consumption&&!wrongFluid(tool)) {
+            applyModuleCooldown(player,tool,moduleItem,module,inventory,moduleSlot);
+            if (!player.isCreative()) {
+                TANK_HELPER.setFluid(tool, new FluidStack(fluidStack, fluidStack.getAmount() - consumption));
+            }
+            canShoot = true;
+        }
+        if (canShoot){
+            var projectile = module.getEntity(tool,level,player,inventory,moduleSlot);
+            float damage = getDamageMultiplier(tool,player)*module.getDamageMultiplier(moduleSlot.boostLevel,tool,inventory,moduleSlot);
+            if (projectile != null) {
+                projectile.shootByPlayer(tool,level,player,inventory,moduleSlot,type,fluidStack,damage,
+                        tool.getStats().get(etshtinkerToolStats.PLASMARANGE)*module.getLength(moduleSlot.boostLevel,tool,inventory,moduleSlot),
+                        tool.getStats().get(etshtinkerToolStats.SCATTER),
+                        tool.getStats().get(etshtinkerToolStats.SCALE));
+                level.addFreshEntity(projectile);
+            }
         }
     }
 
     @Override
     public void releaseUsing(ItemStack stack, Level level, LivingEntity living, int timeLeft) {
-        createPlasmaExplosion(stack,level,living,timeLeft);
+        if (living instanceof ServerPlayer player){
+            packetHandler.sendToPlayer(new IonizedCannonChargeSync(0),player);
+        }
+        if (living instanceof Player player){
+            var tool = ToolStack.from(stack);
+            getModuleInventory(stack).ifPresent(inventory -> {
+                var slot = IonizedCannon.getOrFindModule(inventory,tool,player);
+                var moduleItem =(BasicFunctionalModuleItem) slot.moduleItem;
+                var module = moduleItem.getModule();
+                var consumption = getConsumption(tool,player,TANK_HELPER.getFluid(tool),inventory,slot,module);
+                if (module.needCharging(tool,inventory,slot))
+                    createPlasmaExplosion(tool,stack,player.level,player,timeLeft,moduleItem,module,inventory,slot,ShootTypes.STOP_USING,consumption);
+            });
+        }
+    }
+    @Override
+    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity living) {
+        if (living instanceof ServerPlayer player){
+            packetHandler.sendToPlayer(new IonizedCannonChargeSync(0),player);
+        }
+        if (living instanceof Player player){
+            var tool = ToolStack.from(stack);
+            getModuleInventory(stack).ifPresent(inventory -> {
+                var slot = IonizedCannon.getOrFindModule(inventory,tool,player);
+                var moduleItem =(BasicFunctionalModuleItem) slot.moduleItem;
+                var module = moduleItem.getModule();
+                var consumption = getConsumption(tool,player,TANK_HELPER.getFluid(tool),inventory,slot,module);
+                if (module.isAutoFire(tool,inventory,slot)&&module.needCharging(tool,inventory,slot))
+                    createPlasmaExplosion(tool,stack,player.level,player,0,moduleItem,module,inventory,slot,ShootTypes.STOP_USING,consumption);
+            });
+        }
+        return stack;
     }
     public boolean wrongFluid(IToolStackView tool){
         Fluid fluid =TANK_HELPER.getFluid(tool).getFluid();
@@ -235,35 +404,18 @@ public class IonizedCannon extends ModifiableItem {
     @Override
     public void onUseTick(Level level, LivingEntity living, ItemStack stack, int chargeRemaining) {
         ToolStack tool = ToolStack.from(stack);
-        Level world =living.level;
-        if (this.getUseDuration(stack) - chargeRemaining == (int) (40 / tool.getStats().get(ToolStats.ATTACK_SPEED))) {
-            living.playSound(SoundEvents.WARDEN_TENDRIL_CLICKS, 1, 1);
-            Vec3 pos = living.getEyePosition();
-            Vec3 ang = living.getLookAngle();
-            double x = pos.x + ang.x;
-            double y = pos.y + ang.y;
-            double z = pos.z + ang.z;
-            world.addAlwaysVisibleParticle(ParticleTypes.ELECTRIC_SPARK, true, x, y, z, 0, 0, 0);
+        if (living instanceof Player player) {
+            getModuleInventory(stack).ifPresent(inventory -> {
+                var slot = IonizedCannon.getOrFindModule(inventory, tool, player);
+                var moduleItem = (BasicFunctionalModuleItem) slot.moduleItem;
+                var module = moduleItem.getModule();
+                if (living instanceof ServerPlayer serverPlayer) {
+                    float perc = Mth.clamp((float) (this.getUseDuration(stack) - chargeRemaining) /module.getTicksMaxCharge(tool,inventory,slot,player), 0, 1);
+                    packetHandler.sendToPlayer(new IonizedCannonChargeSync(perc), serverPlayer);
+                }
+                module.onUseTick(player.level,player,tool,chargeRemaining,inventory,slot);
+            });
         }
-        if (living instanceof ServerPlayer player){
-            float perc = Mth.clamp((float) (this.getUseDuration(stack) - chargeRemaining) / (40 / tool.getStats().get(ToolStats.ATTACK_SPEED)),0,1);
-            packetHandler.sendToPlayer(new IonizedCannonChargeSync(perc),player);
-        }
-    }
-    @Override
-    public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity living) {
-        ToolStack tool = ToolStack.from(stack);
-        if (living instanceof ServerPlayer player){
-            packetHandler.sendToPlayer(new IonizedCannonChargeSync(0),player);
-        }
-        if (tool.getModifierLevel(EtshtinkerModifiers.autoionizing_STATIC_MODIFIER.get())>0){
-            createPlasmaExplosion(stack,level,living,0);
-        }
-        return stack;
-    }
-
-    public static boolean checkOffHand(Player player){
-        return player!=null&& !(player.getOffhandItem().getItem() instanceof IModifiable);
     }
 
     public List<Component> getIonizedCannonStats(IToolStackView tool, @Nullable Player player, List<Component> tooltips, TooltipKey key, TooltipFlag tooltipFlag) {
@@ -276,13 +428,13 @@ public class IonizedCannon extends ModifiableItem {
             builder.add(ToolStats.ATTACK_SPEED);
         }
         builder.add(Component.translatable("etshtinker.tool.tooltip.plasmarange").append(":"+String.format("%.01f",tool.getStats().get(etshtinkerToolStats.PLASMARANGE))));
-        builder.add(Component.translatable("etshtinker.tool.tooltip.damagemultiplier").append(":"+String.format("%.01f",getDamageMultiplier((ToolStack) tool))));
+        builder.add(Component.translatable("etshtinker.tool.tooltip.damagemultiplier").append(":"+String.format("%.01f",getDamageMultiplier((ToolStack) tool,player))));
         builder.add(Component.translatable("etshtinker.tool.tooltip.chargespeed").append(":"+String.valueOf((int) (40/tool.getStats().get(ToolStats.ATTACK_SPEED)))));
         builder.add(Component.translatable("etshtinker.tool.tooltip.cooldown").append(":"+String.valueOf(tool.getStats().get(etshtinkerToolStats.COOLDOWN))).withStyle(ChatFormatting.GOLD));
         builder.add(Component.translatable("etshtinker.tool.tooltip.scatter").append(":"+String.format("%.01f",tool.getStats().get(etshtinkerToolStats.SCATTER))).withStyle(ChatFormatting.GOLD));
         builder.addAllFreeSlots();
         if (!wrongFluid(tool)){
-            builder.add(Component.translatable("etshtinker.tool.tooltip.powerfactor").append(":"+String.valueOf(Math.max(1, Math.round(Math.max(18,getToolFluidMultiplier((ToolStack) tool)) * getFluidBaseComsumption(TANK_HELPER.getFluid(tool))*tool.getStats().getInt(etshtinkerToolStats.FLUIDMULTIPLIER)/tool.getStats().get(etshtinkerToolStats.FLUID_EFFICIENCY))))).append(" mB").withStyle(ChatFormatting.GOLD));
+            builder.add(Component.translatable("etshtinker.tool.tooltip.powerfactor").append(":" + getFluidConsumption((ToolStack) tool, TANK_HELPER.getFluid(tool)) ).append(" mB").withStyle(ChatFormatting.GOLD));
             builder.add(Component.translatable("etshtinker.tool.tooltip.effectivefluid").append(":"+String.format("%.001f",getFluidDamage(TANK_HELPER.getFluid(tool).getFluid()))).withStyle(ChatFormatting.GREEN));
             builder.add(Component.translatable("etshtinker.tool.tooltip.fluid_consumption").append(":"+String.valueOf(getFluidBaseComsumption(TANK_HELPER.getFluid(tool)))).append(" mB").withStyle(ChatFormatting.YELLOW));
             if (getFluidSpecial(TANK_HELPER.getFluid(tool).getFluid())!=null){
@@ -300,11 +452,151 @@ public class IonizedCannon extends ModifiableItem {
 
         while(var7.hasNext()) {
             ModifierEntry entry = (ModifierEntry)var7.next();
-            ((TooltipModifierHook)entry.getHook(ModifierHooks.TOOLTIP)).addTooltip(tool, entry, player, tooltips, key, tooltipFlag);
+            entry.getHook(ModifierHooks.TOOLTIP).addTooltip(tool, entry, player, tooltips, key, tooltipFlag);
         }
 
         return tooltips;
     }
 
+    public static class IonizedCannonModuleInventory implements IItemHandler {
+        public final IToolStackView parentTool;
+        public static final ResourceLocation KEY_INVENTORY = etshtinker.getResourceLoc("modules");
+        public static final String KEY_ITEM = "i";
+        public static final String KEY_BOOST_LEVEL = "l";
+        private final CompoundTag inventoryNBT;
+        private IonizedCannonModuleSlot[] slotCache = null;
 
+        public IonizedCannonModuleInventory(Supplier<IToolStackView> parentTool) {
+            this.parentTool = parentTool.get();
+            if (this.parentTool.getPersistentData().contains(KEY_INVENTORY, Tag.TAG_COMPOUND))
+                this.inventoryNBT = this.parentTool.getPersistentData().getCompound(KEY_INVENTORY);
+            else {
+                var nbt = new CompoundTag();
+                var slotNbt = new CompoundTag();
+                slotNbt.putString(KEY_ITEM, etshtinkerItems.SONIC_BOOM_MODULE.getId().toString());
+                slotNbt.putInt(KEY_BOOST_LEVEL,0);
+                nbt.put(String.valueOf(0),slotNbt);
+                this.inventoryNBT = nbt;
+            }
+        }
+
+        public void saveToTool(){
+            parentTool.getPersistentData().put(KEY_INVENTORY,inventoryNBT);
+        }
+
+        private IonizedCannonModuleSlot[] getSlotCache(){
+            if (slotCache == null) {
+                IonizedCannonModuleSlot[] cache = new IonizedCannonModuleSlot[getSlots()];
+                for (int i = 0; i < cache.length; i++) {
+                    if (inventoryNBT.contains(String.valueOf(i),Tag.TAG_COMPOUND)) {
+                        var slotNbt = inventoryNBT.getCompound(String.valueOf(i));
+                        cache[i] = new IonizedCannonModuleSlot(i, ForgeRegistries.ITEMS.getValue(new ResourceLocation(slotNbt.getString(KEY_ITEM))),slotNbt.getInt(KEY_BOOST_LEVEL));
+                    } else {
+                        cache[i] = IonizedCannonModuleSlot.empty(i);
+                    }
+                }
+                slotCache = cache;
+            }
+            return slotCache;
+        }
+
+        public IonizedCannonModuleSlot getSlot(int index){
+            if (index < 0 || index >= getSlots()) return IonizedCannonModuleSlot.empty(index);
+            return getSlotCache()[index];
+        }
+        public void setSlot(int index,IonizedCannonModuleSlot slot){
+            CompoundTag slotNBT = new CompoundTag();
+            slotNBT.putString(KEY_ITEM,ForgeRegistries.ITEMS.getKey(slot.moduleItem).toString());
+            slotNBT.putInt(KEY_BOOST_LEVEL,slot.boostLevel);
+            inventoryNBT.put(String.valueOf(index),slotNBT);
+            if (slotCache != null) slotCache[index] = slot;
+            saveToTool();
+        }
+
+        @Override
+        public int getSlots() {
+            return 27;
+        }
+
+        @Override
+        public @NotNull ItemStack getStackInSlot(int slot) {
+            if (slot>=27) return ItemStack.EMPTY;
+            return new ItemStack(getSlot(slot).moduleItem);
+        }
+
+        @Override
+        public @NotNull ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
+            if (!isItemValid(slot,stack)) return stack;
+            if (!simulate) {
+                var moduleSlot = getSlot(slot);
+                this.setSlot(slot,new IonizedCannonModuleSlot(slot,stack.getItem(),moduleSlot.boostLevel));
+            }
+            return stack.getCount()>1?new ItemStack(stack.getItem(),stack.getCount()-1):ItemStack.EMPTY;
+        }
+
+        @Override
+        public @NotNull ItemStack extractItem(int slot, int amount, boolean simulate) {
+            if (slot>=27) return ItemStack.EMPTY;
+            var moduleSlot = getSlot(slot);
+            if (moduleSlot.isEmpty()) return ItemStack.EMPTY;
+            if (!simulate) {
+                setSlot(slot,new IonizedCannonModuleSlot(slot,Items.AIR,moduleSlot.boostLevel));
+            }
+            return new ItemStack(moduleSlot.moduleItem);
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            return 1;
+        }
+
+        @Override
+        public boolean isItemValid(int slot, @NotNull ItemStack stack) {
+            if (stack.isEmpty()) return false;
+            return slot<27&&getSlot(slot).moduleItem==Items.AIR;
+        }
+    }
+    public static class IonizedCannonModuleSlot {
+        public final int index;
+        public final @Nonnull Item moduleItem;
+        public final int boostLevel;
+        public static IonizedCannonModuleSlot empty(int index){
+            return new IonizedCannonModuleSlot(index, Items.AIR,0);
+        }
+
+        public boolean isEmpty(){
+            return moduleItem==Items.AIR;
+        }
+
+        public IonizedCannonModuleSlot(int index, Item moduleItem, int boostLevel) {
+            this.index = index;
+            this.moduleItem = moduleItem!=null?moduleItem:Items.AIR;
+            this.boostLevel = boostLevel;
+        }
+    }
+
+    public static Optional<IonizedCannonModuleInventory> getModuleInventory(ItemStack stack){
+        var handler = stack.getCapability(ForgeCapabilities.ITEM_HANDLER,null).orElse(null);
+        if (handler instanceof IonizedCannonModuleInventory inventory) return Optional.of(inventory);
+        return Optional.empty();
+    }
+
+    @Override
+    public @Nullable ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
+        return new ToolCapabilityProvider(stack){
+            @Override
+            public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side) {
+                if (cap== ForgeCapabilities.ITEM_HANDLER)
+                    return LazyOptional.of(()->new IonizedCannonModuleInventory(()->ToolStack.from(stack))).cast();
+                return super.getCapability(cap, side);
+            }
+        };
+    }
+
+    public enum ShootTypes {
+        ON_USING,
+        SHOOT_WITHOUT_CHARGE,
+        FINISH_USING,
+        STOP_USING
+    }
 }

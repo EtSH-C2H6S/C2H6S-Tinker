@@ -808,8 +808,8 @@
   "etshtinker.tool.tooltip.wrongfluid": "无效流体",
   "etshtinker.tool.tooltip.effectivefluid": "流体基础伤害",
 
-  "item.etshtinker.ionized_cannon": "离子化射线炮",
-  "item.etshtinker.ionized_cannon.description": "重型远距离近战武器，只能在主手使用，蓄力后消耗武器内存储的流体发射出一束无限穿透的等离子爆炸波(只对部分流体有效，详见乙硫醇指导书和JEI)，对其路径上的敌人造成多段伤害。",
+  "item.etshtinker.ionized_cannon": "浓缩等离子重炮",
+  "item.etshtinker.ionized_cannon.description": "重型远距离近战武器，只能在主手使用。需要消耗各类流体来发射，详细的流体参数在JEI中列出。安装不同模块时具有不同的表现，新组装的射线炮默认使用声学震荡激发器模块。",
   "tool_stat.etshtinker.plasmarange": "射程",
   "tool_stat.etshtinker.ionizer.plasmarange.description": "射线的最大距离",
   "tool_stat.etshtinker.cooldown": "冷却时间",
@@ -820,6 +820,9 @@
   "tool_stat.etshtinker.fluid_chamber.fluid_capacity.description": "额外增加的流体容量",
   "tool_stat.etshtinker.multiplasma": "多重射击",
   "tool_stat.etshtinker.multiplasma.description": "额外发射的等离子体射线数量",
+  "item.etshtinker.sonic_boom_module": "离子炮模块-声学震荡激发器",
+  "item.etshtinker.laser_module": "离子炮模块-激光切割机",
+
 
   "etshtinker.tool.tooltip.fluidhasspecial" : "流体技能",
   "etshtinker.tool.tooltip.fluidspecial.antimatter_explosion": "大型爆炸",
@@ -882,7 +885,7 @@
   "item.etshtinker.fluid_chamber_sand_cast": "储液器沙子铸膜",
   "item.etshtinker.fluid_chamber_red_sand_cast": "储液器红沙铸膜",
 
-  "item.etshtinker.ionized_cannon_prototype": "离子化射线炮原型机",
+  "item.etshtinker.ionized_cannon_prototype": "浓缩等离子重炮原型机",
   "etshtinker.item.tooltip.ionized_cannon_prototype": "令人震惊的是，这个老古董居然没有坏！",
   "etshtinker.item.tooltip.ionized_cannon_prototype1": "按住右键蓄力，发射大范围音爆",
   "etshtinker.item.tooltip.ionized_cannon_prototype2": "击杀监守者2%概率掉落",
@@ -1012,7 +1015,7 @@
   "death.attack.etshtinker.quark": "%1$s 体内的粒子被错误地重新排列了",
   "death.attack.etshtinker.quark.player": "%1$s 体内的粒子被错误地重新排列了，凶手是 %2$s",
 
-  "etshtinker.jei.ionized_cannon": "离子化射线炮流体",
+  "etshtinker.jei.ionized_cannon": "浓缩等离子重炮流体",
   "etshtinker.item.tooltip.entropic_ingot5": "",
 
   "etshtinker.item.tooltip.modular_modification": "已加装部件："

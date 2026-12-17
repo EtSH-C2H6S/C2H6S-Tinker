@@ -41,6 +41,7 @@ public class etshtinkerEntityRenderers {
         event.registerEntityRenderer(etshtinkerEntity.exo_orb.get(), GlowingThrownRenderer::new);
         event.registerEntityRenderer(etshtinkerEntity.poison_cloud.get(), NoopRenderer::new);
         event.registerEntityRenderer(etshtinkerEntity.EXO_SLASH.get(), ExoSlashRenderer::new);
+        event.registerEntityRenderer(etshtinkerEntity.IONIZED_LASER.get(), RenderIonizedLaser::new);
         if (BOTloaded){
             event.registerEntityRenderer(etshtinkerBotEntity.ALFBURST.get(), NoopRenderer::new);
         }
