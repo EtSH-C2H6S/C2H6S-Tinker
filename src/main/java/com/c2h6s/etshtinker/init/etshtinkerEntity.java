@@ -41,6 +41,12 @@ public class etshtinkerEntity {
             .setTrackingRange(8)
             .setShouldReceiveVelocityUpdates(true)
             .setUpdateInterval(4));
+    public static final RegistryObject<EntityType<ScatterBlasterProjectile>> SCATTER_BLASTER = ENTITIES.register("scatter_blaster",()->EntityType.Builder.<ScatterBlasterProjectile>of(ScatterBlasterProjectile::new, MobCategory.MISC)
+            .sized(0.05f,0.05f)
+            .setCustomClientFactory(((spawnEntity, level) -> new ScatterBlasterProjectile(etshtinkerEntity.SCATTER_BLASTER.get(),level)))
+            .setTrackingRange(8)
+            .setShouldReceiveVelocityUpdates(true)
+            .setUpdateInterval(4));
     public static final RegistryObject<EntityType<PlasmaSlashEntity>> PLASMA_SLASH = ENTITIES.register("plasma_slash", () ->
             EntityType.Builder.<PlasmaSlashEntity>of(PlasmaSlashEntity::new, MobCategory.MISC).sized(3F, 0.1F)
                     .setTrackingRange(4).setUpdateInterval(10).setCustomClientFactory((spawnEntity, world) -> new PlasmaSlashEntity(world)).setShouldReceiveVelocityUpdates(true));

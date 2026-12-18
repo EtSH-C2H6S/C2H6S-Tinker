@@ -32,6 +32,11 @@ public class SonicBoomMainModule implements IIonizedCannonMainModule {
     }
 
     @Override
+    public boolean hasMagazine(IToolStackView tool, IonizedCannon.IonizedCannonModuleInventory inventory, IonizedCannon.IonizedCannonModuleSlot slot) {
+        return true;
+    }
+
+    @Override
     public float getFluidMultiplier(int boostLevel) {
         return 2*(1+boostLevel*0.2f);
     }
@@ -58,7 +63,7 @@ public class SonicBoomMainModule implements IIonizedCannonMainModule {
 
     @Override
     public int getMagazineSize(int boostLevel) {
-        return 3+boostLevel;
+        return 2+boostLevel;
     }
 
     @Override

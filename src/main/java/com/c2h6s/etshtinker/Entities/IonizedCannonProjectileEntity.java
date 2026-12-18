@@ -47,6 +47,10 @@ public class IonizedCannonProjectileEntity extends Projectile {
         this.entityData.define(KEY_LENGTH,1f);
         this.entityData.define(KEY_IS_CRITICAL,false);
     }
+    @Override
+    public boolean isNoGravity() {
+        return true;
+    }
 
     public boolean isCritical(){
         return this.entityData.get(KEY_IS_CRITICAL);
@@ -86,6 +90,10 @@ public class IonizedCannonProjectileEntity extends Projectile {
         this.scatter = scatter;
         if (this.fluidSpecial!=null)
             fluidSpecial.onProjectileLaunch(player,tool,this);
+        this.scatterLaunchDirection();
+    }
+
+    public void scatterLaunchDirection(){
         this.setDeltaMovement(vecCalc.getScatteredVec3(this.getDeltaMovement(),Math.tan(Math.toRadians(this.scatter))));
     }
 

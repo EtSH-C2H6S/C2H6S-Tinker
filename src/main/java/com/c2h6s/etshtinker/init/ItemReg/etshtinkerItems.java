@@ -9,6 +9,7 @@ import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.boostModules.Cooldow
 import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.boostModules.DamageBoostModule;
 import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.boostModules.SonicBoomAutoFireModule;
 import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.mainModules.LaserGunMainModule;
+import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.mainModules.ScatterBlasterMainModule;
 import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.mainModules.SonicBoomMainModule;
 import com.c2h6s.etshtinker.tools.item.tinker.ConstrainedPlasmaSaber;
 import com.c2h6s.etshtinker.tools.item.tinker.IonizedCannon;
@@ -126,9 +127,15 @@ public class etshtinkerItems {
             )));
     public static final RegistryObject<Item> SONIC_BOOM_AUTOFIRE_MODULE = ITEMS.register("sonic_boom_autofire_module", () -> new BasicBoostModuleItem(new SonicBoomAutoFireModule(),
             List.of(
-                    Component.literal("置于模块栏内时：强化与其相邻且兼容的主要模块").withStyle(ChatFormatting.AQUA),
-                    Component.literal("启用自动开火").withStyle(ChatFormatting.GREEN),
+                    Component.literal("置于模块栏内时：强化与其相邻的兼容主模块").withStyle(ChatFormatting.AQUA),
+                    Component.literal("使声学震荡激发器模块无需手动蓄力即可自动开火").withStyle(ChatFormatting.GREEN),
                     Component.literal("仅兼容声学震荡激发器模块").withStyle(ChatFormatting.RED)
+            )));
+    public static final RegistryObject<Item> SCATTER_BLASTER_MODULE = ITEMS.register("scatter_blaster_module", () -> new BasicMainModuleItem(new ScatterBlasterMainModule(),
+            List.of(
+                    Component.literal("置于模块栏内时：赋予浓缩等离子重炮新的攻击方式").withStyle(ChatFormatting.AQUA),
+                    Component.literal("将炽热等离子体化作多发散弹洒向敌人，对近距离目标效果更佳").withStyle(ChatFormatting.GREEN),
+                    Component.literal("一次完整蓄力会攻击2次，若不使用熔融金属作为弹药伤害会大打折扣").withStyle(style -> style.withColor(0xB5E61D))
             )));
 
 
