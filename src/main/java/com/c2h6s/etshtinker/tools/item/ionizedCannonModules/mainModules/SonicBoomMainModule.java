@@ -53,7 +53,7 @@ public class SonicBoomMainModule implements IIonizedCannonMainModule {
 
     @Override
     public float getChargeSpeed(int boostLevel) {
-        return 0.25f*(1+boostLevel*0.125f);
+        return 0.25f*(1+boostLevel*0.08f);
     }
 
     @Override

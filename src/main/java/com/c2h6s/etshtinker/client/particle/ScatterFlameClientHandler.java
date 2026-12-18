@@ -11,7 +11,7 @@ public class ScatterFlameClientHandler {
     public static void handleParticle(ScatterFlamePacket packet) {
         Vec3 direction = vecCalc.getUnitizedVec3(new Vec3(packet.dx, packet.dy, packet.dz));
         if (direction.lengthSqr() <= 0) return;
-        double tan = Math.tan(Math.toRadians(packet.scatter));
+        double tan = Math.tan(Math.toRadians(packet.scatter)*2);
         for (int i = 0; i < 16; i++) {
             Vec3 scattered = vecCalc.getScatteredVec3(direction, tan);
             Minecraft.getInstance().level.addParticle(CtiParticleType.RED_SPARK.get(), packet.x, packet.y, packet.z,

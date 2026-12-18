@@ -39,7 +39,7 @@ public class LaserGunMainModule implements IIonizedCannonMainModule {
 
     @Override
     public float getCooldownSpeed(int boostLevel) {
-        return 2.5f*(1+boostLevel*0.1f);
+        return 2.5f*(1+boostLevel*0.16f);
     }
 
     @Override
