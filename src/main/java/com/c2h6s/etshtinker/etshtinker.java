@@ -14,6 +14,7 @@ import com.c2h6s.etshtinker.init.modifierReg.etshtinkerBotModifier;
 import com.c2h6s.etshtinker.network.handler.packetHandler;
 import com.c2h6s.etshtinker.client.weaponHUD.FluidChamberHUD;
 import com.c2h6s.etshtinker.client.weaponHUD.IonizedCannonHUD;
+import com.c2h6s.etshtinker.tools.FluidSpecialManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
@@ -124,6 +125,7 @@ public class etshtinker {
         if (Adastraloaded){
             event.enqueueWork(ionizerFluidMap::extendMapAdAstra);
         }
+        event.enqueueWork(FluidSpecialManager::initMap);
         MinecraftForge.EVENT_BUS.post(new IonizedCannonFluidInitializedEvent());
         packetHandler.init();
     }

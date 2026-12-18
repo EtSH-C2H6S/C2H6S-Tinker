@@ -1,6 +1,7 @@
 package com.c2h6s.etshtinker.Mapping;
 
 import com.c2h6s.etshtinker.recipes.IonizedCannonRecipe;
+import com.c2h6s.etshtinker.tools.FluidSpecialManager;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.material.Fluid;
@@ -91,7 +92,7 @@ public class ionizerFluidMap {
     public static List<IonizedCannonRecipe> getIonizerRecipes(){
         List<IonizedCannonRecipe> recipes=new ArrayList<>();
         for(Fluid fluid:fluidParts.keySet()){
-            recipes.add(new IonizedCannonRecipe(new ResourceLocation("etshtinker", ForgeRegistries.FLUIDS.getKey(fluid).getPath()) ,fluid,getFluidDamage(fluid),getFluidSpecial(fluid),getFluidparticle(fluid)));
+            recipes.add(new IonizedCannonRecipe(new ResourceLocation("etshtinker", ForgeRegistries.FLUIDS.getKey(fluid).getPath()) ,fluid,getFluidDamage(fluid), FluidSpecialManager.getFluidSpecial(fluid),getFluidparticle(fluid)));
         }
         return recipes;
     }

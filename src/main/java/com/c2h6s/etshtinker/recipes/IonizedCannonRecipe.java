@@ -1,6 +1,7 @@
 package com.c2h6s.etshtinker.recipes;
 
 import com.c2h6s.etshtinker.etshtinker;
+import com.c2h6s.etshtinker.tools.FluidSpecial;
 import com.c2h6s.etshtinker.util.JsonUtil;
 import com.google.gson.JsonObject;
 import net.minecraft.core.particles.SimpleParticleType;
@@ -27,10 +28,10 @@ public class IonizedCannonRecipe implements Recipe<SimpleContainer> {
     private final ResourceLocation id;
     private final Fluid fluid;
     private final float damage;
-    private final String special;
+    private final FluidSpecial special;
     private final SimpleParticleType particle;
 
-    public IonizedCannonRecipe(ResourceLocation id, Fluid fluid, float damage, String special, SimpleParticleType particle){
+    public IonizedCannonRecipe(ResourceLocation id, Fluid fluid, float damage, FluidSpecial special, SimpleParticleType particle){
         this.id = id;
         this.fluid = fluid;
         this.damage = damage;
@@ -46,7 +47,7 @@ public class IonizedCannonRecipe implements Recipe<SimpleContainer> {
 
     public Fluid getFluid(){return fluid;}
 
-    public String getSpecial(){return special;}
+    public FluidSpecial getSpecial(){return special;}
 
     public SimpleParticleType getParticle(){return particle;}
 
@@ -97,10 +98,9 @@ public class IonizedCannonRecipe implements Recipe<SimpleContainer> {
         @Override
         public IonizedCannonRecipe fromJson(ResourceLocation pRecipeId, JsonObject pSerializedRecipe) {
             Fluid fluid = JsonUtil.readFluid(pSerializedRecipe,"fluid");
-            String special = GsonHelper.getAsString(pSerializedRecipe,"special");
             SimpleParticleType particle =JsonUtil.readParticle(pSerializedRecipe,"simple_particle_type");
             float damage =GsonHelper.getAsFloat(pSerializedRecipe,"damage");
-            return new IonizedCannonRecipe(pRecipeId,fluid,damage,special,particle);
+            return new IonizedCannonRecipe(pRecipeId,fluid,damage,null,particle);
         }
 
         @Override

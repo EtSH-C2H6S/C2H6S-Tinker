@@ -8,6 +8,7 @@ import com.c2h6s.etshtinker.init.ItemReg.etshtinkerItems;
 import com.c2h6s.etshtinker.init.etshtinkerEntity;
 import com.c2h6s.etshtinker.init.etshtinkerHook;
 import com.c2h6s.etshtinker.init.etshtinkerParticleType;
+import com.c2h6s.etshtinker.tools.FluidSpecial;
 import com.c2h6s.etshtinker.tools.item.tinker.IonizedCannon;
 import com.c2h6s.etshtinker.util.attackUtil;
 import mekanism.api.MekanismAPI;
@@ -51,7 +52,6 @@ import static com.c2h6s.etshtinker.util.vecCalc.*;
 
 public class plasmaexplosionentity extends IonizedCannonProjectileEntity {
     public SimpleParticleType particle = null;
-    public String special =null;
     public List<Entity> entityToHit = new ArrayList<>();
     public List<ItemEntity> chromaPlate = new ArrayList<>();
     private final SecureRandom random =EtSHrnd();
@@ -89,18 +89,12 @@ public class plasmaexplosionentity extends IonizedCannonProjectileEntity {
                 Level world = this.level;
                 float range = getLength();
                 Vec3 vec3 = getUnitizedVec3(this.getDeltaMovement());
-                if (special != null && special.equals("tracking")) {
-                    Vec3 vec31 = getUnitizedVec3(Entity1ToEntity2(this, getNearestLiEnt((float) range, this, this.level)));
-                    if (getMold(vec3)!=0) {
-                        vec3 = vec31;
-                    }
-                }
                 Vec3 pos = new Vec3(this.getX(), this.getY(), this.getZ());
                 if (range > 0 && particle != null) {
                     int i = 0;
                     while (i < range) {
                         i += 1;
-                        if (special != null && (special.equals("elemental") || special.equals("nova_radiation")||special.equals("quark"))) {
+                        if (this.fluidSpecial.id.equals(FluidSpecial.ELEMENTAL.id)) {
                             this.particle = lsp.get(random.nextInt(8));
                         }
                         double x = pos.x + i * vec3.x;
@@ -117,9 +111,6 @@ public class plasmaexplosionentity extends IonizedCannonProjectileEntity {
                             chromaPlate.add(itemEntity);
                         });
                         entityToHit.addAll(world.getEntitiesOfClass(Entity.class,aabb, living->this.canHitEntity(living)&&!entityToHit.contains(living)));
-                        if (special != null && (special.equals("random_scatter") || special.equals("entropic"))) {
-                            vec3 = getScatteredVec3(vec3, 0.25);
-                        }
                     }
                 }
             }
@@ -130,7 +121,7 @@ public class plasmaexplosionentity extends IonizedCannonProjectileEntity {
     }
 
     public void processChromaPlate(ItemEntity entity){
-        if (special != null && special.equals("elemental") && Cofhloaded) {
+        if (fluidSpecial.id.equals(FluidSpecial.ELEMENTAL.id)) {
             if (entity.getItem().getItem().equals(etshtinkerThermalMaterial.activated_chroma_plate.get())) {
                 entity.getPersistentData().putInt("progress", entity.getPersistentData().getInt("progress") + (int) this.damage);
                 entity.playSound(SoundEvents.FIREWORK_ROCKET_BLAST_FAR, 1.25f, 1.25f);

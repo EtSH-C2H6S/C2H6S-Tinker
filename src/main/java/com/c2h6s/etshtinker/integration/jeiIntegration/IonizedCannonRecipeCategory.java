@@ -22,6 +22,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class IonizedCannonRecipeCategory implements IRecipeCategory<IonizedCannonRecipe>{
     public static final ResourceLocation UID = new ResourceLocation(etshtinker.MOD_ID,
             "ionized_cannon");
@@ -37,7 +40,7 @@ public class IonizedCannonRecipeCategory implements IRecipeCategory<IonizedCanno
 
     public IonizedCannonRecipeCategory(IGuiHelper helper){
         this.background  = helper.createDrawable(TEXTURE,0,0,140,26);
-        this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK,new ItemStack(etshtinkerItems.IONIZED_CANNON.get()));
+        this.icon = helper.createDrawableIngredient(VanillaTypes.ITEM_STACK,etshtinkerItems.IONIZED_CANNON.get().getRenderTool());
 
     }
 
@@ -71,13 +74,23 @@ public class IonizedCannonRecipeCategory implements IRecipeCategory<IonizedCanno
     @Override
     public void draw(IonizedCannonRecipe recipe, IRecipeSlotsView recipeSlotsView, PoseStack stack, double mouseX, double mouseY) {
         Component damage =Component.translatable("etshtinker.tool.tooltip.effectivefluid").append(": ").append(String.format("%.2f",recipe.getDamage())).withStyle(ChatFormatting.GOLD);
-        Component amount =Component.translatable("etshtinker.tool.tooltip.fluid_consumption").append(": ").append(String.valueOf(IonizedCannon.BaseFluidConsumption(recipe.getFluid()))+" mB").withStyle(ChatFormatting.GOLD);
+        Component amount =Component.translatable("etshtinker.tool.tooltip.fluid_consumption").append(": ").append(IonizedCannon.BaseFluidConsumption(recipe.getFluid()) +" mB").withStyle(ChatFormatting.GOLD);
         if (recipe.getSpecial()!=null) {
-            Component special = Component.translatable("etshtinker.tool.tooltip.fluidhasspecial").append(": ").append(Component.translatable("etshtinker.tool.tooltip.fluidspecial." + recipe.getSpecial())).withStyle(ChatFormatting.LIGHT_PURPLE);
+            Component special = Component.translatable("etshtinker.tool.tooltip.fluidhasspecial").append(": ").withStyle(ChatFormatting.WHITE).append(recipe.getSpecial().getDisplayName());
             Minecraft.getInstance().font.draw(stack, special, 26, 17, 0);
         }
         Minecraft.getInstance().font.draw(stack, damage, 26, 1, 0);
         Minecraft.getInstance().font.draw(stack, amount, 26, 9, 0);
         IRecipeCategory.super.draw(recipe, recipeSlotsView, stack, mouseX, mouseY);
+    }
+
+    @Override
+    public List<Component> getTooltipStrings(IonizedCannonRecipe recipe, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY) {
+        if (recipe.getSpecial()!=null&&mouseY>=17&&mouseY<=25&&mouseX>58){
+            var tooltips = new ArrayList<>(List.of(recipe.getSpecial().getDisplayName()));
+            tooltips.addAll(recipe.getSpecial().getTooltips());
+            return tooltips;
+        }
+        return IRecipeCategory.super.getTooltipStrings(recipe, recipeSlotsView, mouseX, mouseY);
     }
 }

@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 
@@ -28,23 +29,39 @@ public class IonizedCannonHUD {
     public static IGuiOverlay IONIZED_CANNON_OVERLAY = ((gui, poseStack, partialTick, width, height) -> {
         Minecraft minecraft = Minecraft.getInstance();
         Player player = minecraft.player;
-        if (player == null){
+        if (player == null) {
             return;
         }
-        if (!(player.getMainHandItem().getItem() instanceof IonizedCannon)){
+        ItemStack held = player.getMainHandItem();
+        if (!(held.getItem() instanceof IonizedCannon)) {
             return;
         }
-        ToolStack tool = ToolStack.from(player.getMainHandItem());
-        if (tool.isBroken()){
+        ToolStack tool = ToolStack.from(held);
+        if (tool.isBroken()) {
             return;
         }
+        IonizedCannon.IonizedCannonModuleSlot moduleSlot = IonizedCannon.getModule(held, player);
+        if (!moduleSlot.isEmpty()) {
+            int itemX = width / 2 - 8;
+            int itemY = height - 42 - 8;
+            minecraft.getItemRenderer().renderAndDecorateItem(new ItemStack(moduleSlot.moduleItem), itemX, itemY);
+            float cooldown = player.getCooldowns().getCooldownPercent(moduleSlot.moduleItem, partialTick);
+            if (cooldown > 0f) {
+                RenderSystem.disableDepthTest();
+                GuiComponent.fill(poseStack, itemX, itemY + Mth.floor(16.0F * (1.0F - cooldown)), itemX + 16, itemY + 16, 0x7FFFFFFF);
+                RenderSystem.enableDepthTest();
+            }
+        }
+
+        if (!player.isUsingItem() || player.getUseItem() != held)
+            return;
         float perc = IonizedCannonDrawtime.getPercentage();
-        int amount = Mth.clamp((int) (perc*8),0,8);
-        int x =width/2;
-        int y = height/2;
+        int amount = Mth.clamp((int) (perc * 8), 0, 8);
+        int x = width / 2;
+        int y = height / 2;
         RenderSystem.setShader(GameRenderer::getPositionShader);
-        RenderSystem.setShaderColor(1,1,1,1);
-        RenderSystem.setShaderTexture(0,Texture.get(amount));
-        GuiComponent.blit(poseStack,x-9,y-8,0,0,17,17,17,17);
+        RenderSystem.setShaderColor(1, 1, 1, 1);
+        RenderSystem.setShaderTexture(0, Texture.get(amount));
+        GuiComponent.blit(poseStack, x - 9, y - 8, 0, 0, 17, 17, 17, 17);
     });
 }

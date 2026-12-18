@@ -151,14 +151,12 @@ public class vecCalc {
         double x =random.nextDouble()-0.5;
         double y =random.nextDouble()-0.5;
         double z =random.nextDouble()-0.5;
-        double v =angletangentMax * getMold(centVec);
+        double v =angletangentMax * centVec.length();
         double d =random.nextDouble()*v-0.5*v;
         Vec3 vec3 =new Vec3(x,y,z);
-        if (getMold(vec3)!=0) {
-            vec3 = getUnitizedVec3(centVec.cross(vec3));
-            if (vec3 != null) {
-                return vec3.scale(d).add(centVec);
-            }
+        if (vec3.length()!=0) {
+            vec3 = centVec.cross(vec3).normalize();
+            return vec3.scale(d).add(centVec);
         }
         return centVec;
     }

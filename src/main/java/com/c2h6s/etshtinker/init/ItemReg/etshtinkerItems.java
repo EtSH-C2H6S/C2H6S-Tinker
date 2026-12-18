@@ -1,19 +1,21 @@
 package com.c2h6s.etshtinker.init.ItemReg;
 
 import com.c2h6s.etshtinker.Entities.*;
-import com.c2h6s.etshtinker.init.etshtinkerBlocks;
 import com.c2h6s.etshtinker.init.etshtinkerTab;
-import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.BasicFunctionalModuleItem;
-import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.LaserGunModule;
-import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.SonicBoomModule;
+import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.BasicBoostModuleItem;
+import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.BasicMainModuleItem;
+import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.boostModules.AmmoBoostModule;
+import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.boostModules.CooldownBoostModule;
+import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.boostModules.DamageBoostModule;
+import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.boostModules.SonicBoomAutoFireModule;
+import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.mainModules.LaserGunMainModule;
+import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.mainModules.SonicBoomMainModule;
 import com.c2h6s.etshtinker.tools.item.tinker.ConstrainedPlasmaSaber;
 import com.c2h6s.etshtinker.tools.item.tinker.IonizedCannon;
 import com.c2h6s.etshtinker.tools.stats.PlasmaGeneratorMaterialStats;
-import com.c2h6s.etshtinker.tools.stats.fluidChamberMaterialStats;
 import com.c2h6s.etshtinker.tools.stats.ionizerMaterialStats;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -29,7 +31,6 @@ import slimeknights.tconstruct.library.tools.part.ToolPartItem;
 import java.util.List;
 
 import static com.c2h6s.etshtinker.etshtinker.MOD_ID;
-import static com.c2h6s.etshtinker.etshtinker.getResourceLoc;
 import static com.c2h6s.etshtinker.init.etshtinkerTab.TOOLS;
 
 
@@ -92,17 +93,42 @@ public class etshtinkerItems {
     public static final RegistryObject<ToolPartItem> plasma_generator = ITEMS.register("plasma_generator", () -> new ToolPartItem(PARTS, PlasmaGeneratorMaterialStats.ID));
 
 
-    public static final RegistryObject<Item> SONIC_BOOM_MODULE = ITEMS.register("sonic_boom_module", () -> new BasicFunctionalModuleItem(new SonicBoomModule(),
+    public static final RegistryObject<Item> SONIC_BOOM_MODULE = ITEMS.register("sonic_boom_module", () -> new BasicMainModuleItem(new SonicBoomMainModule(),
             List.of(
-                    Component.literal("浓缩等离子重炮：离子声学震荡").withStyle(ChatFormatting.AQUA),
-                    Component.literal("利用声波将等离子聚集至发射方向上的多个点位从而引发剧烈的爆炸，对大范围的敌人造成伤害。").withStyle(ChatFormatting.GREEN),
-                    Component.literal("离子束发射后会延迟一段时间才爆炸并造成伤害，使用熔融金属或宝石时有25%概率暴击。").withStyle(style -> style.withColor(0xB5E61D))
+                    Component.literal("置于模块栏内时：赋予浓缩等离子重炮新的攻击方式").withStyle(ChatFormatting.AQUA),
+                    Component.literal("利用声波将等离子聚集至发射方向上的多个点位从而引发剧烈的爆炸，对大范围的敌人造成伤害").withStyle(ChatFormatting.GREEN),
+                    Component.literal("离子束发射后会延迟一段时间才爆炸并造成伤害，使用熔融金属或宝石时有25%概率暴击").withStyle(style -> style.withColor(0xB5E61D))
             )));
-    public static final RegistryObject<Item> IONIZED_LASER_MODULE = ITEMS.register("laser_module", () -> new BasicFunctionalModuleItem(new LaserGunModule(),
+    public static final RegistryObject<Item> IONIZED_LASER_MODULE = ITEMS.register("laser_module", () -> new BasicMainModuleItem(new LaserGunMainModule(),
             List.of(
-                    Component.literal("浓缩等离子重炮：离子射线激发").withStyle(ChatFormatting.AQUA),
-                    Component.literal("向等离子注入额外能量从而快速激发出远距离的高能激光。").withStyle(ChatFormatting.GREEN),
-                    Component.literal("激光能穿透并打击多个目标。").withStyle(style -> style.withColor(0xB5E61D))
+                    Component.literal("置于模块栏内时：赋予浓缩等离子重炮新的攻击方式").withStyle(ChatFormatting.AQUA),
+                    Component.literal("向等离子注入额外能量从而快速激发出远距离的高能激光").withStyle(ChatFormatting.GREEN),
+                    Component.literal("激光能穿透并打击多个目标").withStyle(style -> style.withColor(0xB5E61D))
+            )));
+
+    public static final RegistryObject<Item> AMMO_BOOST_MODULE = ITEMS.register("ammo_boost_module", () -> new BasicBoostModuleItem(new AmmoBoostModule(),
+            List.of(
+                    Component.literal("置于模块栏内时：强化与其相邻且兼容的主要模块").withStyle(ChatFormatting.AQUA),
+                    Component.literal("增加弹仓容量").withStyle(ChatFormatting.GREEN),
+                    Component.literal("仅兼容具备多发兼容的主模块").withStyle(ChatFormatting.RED)
+            )));
+    public static final RegistryObject<Item> DAMAGE_BOOST_MODULE = ITEMS.register("damage_boost_module", () -> new BasicBoostModuleItem(new DamageBoostModule(),
+            List.of(
+                    Component.literal("置于模块栏内时：强化与其相邻且兼容的主要模块").withStyle(ChatFormatting.AQUA),
+                    Component.literal("略微增加伤害倍率").withStyle(ChatFormatting.GREEN),
+                    Component.literal("兼容所有主模块").withStyle(ChatFormatting.YELLOW)
+            )));
+    public static final RegistryObject<Item> COOLDOWN_BOOST_MODULE = ITEMS.register("cooldown_boost_module", () -> new BasicBoostModuleItem(new CooldownBoostModule(),
+            List.of(
+                    Component.literal("置于模块栏内时：强化与其相邻且兼容的主要模块").withStyle(ChatFormatting.AQUA),
+                    Component.literal("略微增加冷却速度").withStyle(ChatFormatting.GREEN),
+                    Component.literal("兼容所有主模块").withStyle(ChatFormatting.YELLOW)
+            )));
+    public static final RegistryObject<Item> SONIC_BOOM_AUTOFIRE_MODULE = ITEMS.register("sonic_boom_autofire_module", () -> new BasicBoostModuleItem(new SonicBoomAutoFireModule(),
+            List.of(
+                    Component.literal("置于模块栏内时：强化与其相邻且兼容的主要模块").withStyle(ChatFormatting.AQUA),
+                    Component.literal("启用自动开火").withStyle(ChatFormatting.GREEN),
+                    Component.literal("仅兼容声学震荡激发器模块").withStyle(ChatFormatting.RED)
             )));
 
 

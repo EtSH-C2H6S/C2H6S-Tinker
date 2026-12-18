@@ -1,9 +1,10 @@
-package com.c2h6s.etshtinker.tools.item.ionizedCannonModules;
+package com.c2h6s.etshtinker.tools.item.ionizedCannonModules.mainModules;
 
 import com.c2h6s.etshtinker.Entities.IonizedCannonProjectileEntity;
 import com.c2h6s.etshtinker.Entities.plasmaexplosionentity;
 import com.c2h6s.etshtinker.init.etshtinkerEntity;
-import com.c2h6s.etshtinker.interfaces.IIonizedCannonModule;
+import com.c2h6s.etshtinker.interfaces.IIonizedCannonBoostModule;
+import com.c2h6s.etshtinker.interfaces.IIonizedCannonMainModule;
 import com.c2h6s.etshtinker.tools.item.tinker.IonizedCannon;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
@@ -14,49 +15,49 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 
-public class SonicBoomModule implements IIonizedCannonModule {
+public class SonicBoomMainModule implements IIonizedCannonMainModule {
     @Override
-    public boolean isAutoFire(IToolStackView tool, IonizedCannon.IonizedCannonModuleInventory inventory,IonizedCannon.IonizedCannonModuleSlot slot) {
+    public boolean isAutoFire() {
         return false;
     }
 
     @Override
-    public boolean needCharging(IToolStackView tool, IonizedCannon.IonizedCannonModuleInventory inventory,IonizedCannon.IonizedCannonModuleSlot slot) {
+    public boolean needCharging() {
         return true;
     }
 
     @Override
-    public boolean hasMagazine(IToolStackView tool, IonizedCannon.IonizedCannonModuleInventory inventory,IonizedCannon.IonizedCannonModuleSlot slot) {
+    public boolean hasMagazine() {
         return true;
     }
 
     @Override
-    public float getFluidMultiplier(int boostLevel, @Nullable IToolStackView tool, @Nullable IonizedCannon.IonizedCannonModuleInventory inventory, @Nullable IonizedCannon.IonizedCannonModuleSlot slot) {
+    public float getFluidMultiplier(int boostLevel) {
         return 2*(1+boostLevel*0.2f);
     }
 
     @Override
-    public float getDamageMultiplier(int boostLevel, @Nullable IToolStackView tool, @Nullable IonizedCannon.IonizedCannonModuleInventory inventory, @Nullable IonizedCannon.IonizedCannonModuleSlot slot) {
+    public float getDamageMultiplier(int boostLevel) {
         return 4*(1+boostLevel*0.1f);
     }
 
     @Override
-    public float getCooldownSpeed(int boostLevel, @Nullable IToolStackView tool, @Nullable IonizedCannon.IonizedCannonModuleInventory inventory, @Nullable IonizedCannon.IonizedCannonModuleSlot slot) {
+    public float getCooldownSpeed(int boostLevel) {
         return 0.5f*(1+boostLevel*0.1f);
     }
 
     @Override
-    public float getChargeSpeed(int boostLevel, @Nullable IToolStackView tool, @Nullable IonizedCannon.IonizedCannonModuleInventory inventory, @Nullable IonizedCannon.IonizedCannonModuleSlot slot) {
+    public float getChargeSpeed(int boostLevel) {
         return 0.25f*(1+boostLevel*0.125f);
     }
 
     @Override
-    public float getLength(int boostLevel, @Nullable IToolStackView tool, @Nullable IonizedCannon.IonizedCannonModuleInventory inventory, @Nullable IonizedCannon.IonizedCannonModuleSlot slot) {
+    public float getLength(int boostLevel) {
         return 0.75f*(1+boostLevel*0.1f);
     }
 
     @Override
-    public int getMagazineSize(int boostLevel, IToolStackView tool, IonizedCannon.IonizedCannonModuleInventory inventory, @Nullable IonizedCannon.IonizedCannonModuleSlot slot) {
+    public int getMagazineSize(int boostLevel) {
         return 3+boostLevel;
     }
 

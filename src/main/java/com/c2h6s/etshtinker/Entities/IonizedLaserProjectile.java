@@ -64,7 +64,7 @@ public class IonizedLaserProjectile extends IonizedCannonProjectileEntity{
                         AABB aabb = new AABB(pos.x - scale * 0.5, pos.y - scale * 0.5, pos.z - scale * 0.5, pos.x + scale * 0.5, pos.y + scale * 0.5, pos.z + scale * 0.5).expandTowards(step);
                         for (Entity entity : candidates) {
                             if (entity instanceof LivingEntity living && this.canHitEntity(entity) && entity.getBoundingBox().intersects(aabb)) {
-                                AttackUtil.attackEntity(tool, player, InteractionHand.MAIN_HAND, entity, () -> 1, false, EquipmentSlot.MAINHAND, true, damage, 1f);
+                                this.hitEntity(entity,damage);
                                 if (hitResult.getType() != HitResult.Type.ENTITY) hitResult = new EntityHitResult(living, pos.add(step.scale(0.5)));
                                 hitList.add(entity.getId());
                             }

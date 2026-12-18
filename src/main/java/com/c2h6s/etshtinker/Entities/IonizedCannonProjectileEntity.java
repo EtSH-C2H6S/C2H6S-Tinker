@@ -2,8 +2,10 @@ package com.c2h6s.etshtinker.Entities;
 
 import com.c2h6s.etshtinker.init.etshtinkerHook;
 import com.c2h6s.etshtinker.tools.FluidSpecial;
+import com.c2h6s.etshtinker.tools.FluidSpecialManager;
 import com.c2h6s.etshtinker.tools.item.tinker.IonizedCannon;
 import com.c2h6s.etshtinker.util.attackUtil;
+import com.c2h6s.etshtinker.util.vecCalc;
 import io.netty.util.collection.IntObjectHashMap;
 import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -34,6 +36,8 @@ public class IonizedCannonProjectileEntity extends Projectile {
     public ToolStack tool;
     public float damage =0;
     public IntOpenHashSet hitList = new IntOpenHashSet();
+    public boolean firstHit = true;
+    public float scatter = 0;
     public static final EntityDataAccessor<Boolean> KEY_IS_CRITICAL = SynchedEntityData.defineId(IonizedCannonProjectileEntity.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Float> KEY_SCALE = SynchedEntityData.defineId(IonizedCannonProjectileEntity.class, EntityDataSerializers.FLOAT);
     public static final EntityDataAccessor<Float> KEY_LENGTH = SynchedEntityData.defineId(IonizedCannonProjectileEntity.class, EntityDataSerializers.FLOAT);
@@ -77,7 +81,12 @@ public class IonizedCannonProjectileEntity extends Projectile {
         this.setDeltaMovement(player.getLookAngle());
         this.tool = (ToolStack) tool;
         this.damage = damage;
+        this.fluidSpecial = FluidSpecialManager.getFluidSpecial(fluid.getFluid());
         this.setPos(player.getEyePosition().x, player.getEyePosition().y - 0.5 * this.getBbHeight(), player.getEyePosition().z);
+        this.scatter = scatter;
+        if (this.fluidSpecial!=null)
+            fluidSpecial.onProjectileLaunch(player,tool,this);
+        this.setDeltaMovement(vecCalc.getScatteredVec3(this.getDeltaMovement(),Math.tan(Math.toRadians(this.scatter))));
     }
 
     public void hitEntity(Entity entity, float damage){
@@ -93,7 +102,7 @@ public class IonizedCannonProjectileEntity extends Projectile {
                 attackUtil.attackEntity(tool, attacker, InteractionHand.MAIN_HAND, living, ()->1, false, Util.getSlotType(InteractionHand.MAIN_HAND), damage, isCrit, true, true, true, 0);
                 living.invulnerableTime = 0;
                 if (this.fluidSpecial!=null)
-                    this.fluidSpecial.applyAfterHit(attacker,this.tool,living,this.damage,this);
+                    this.fluidSpecial.applyAfterHit(attacker,this.tool,living,this.damage,this.firstHit,this);
                 for (ModifierEntry modifier : tool.getModifierList()) {
                     modifier.getHook(etshtinkerHook.PLASMA_EXPLOSION_HIT).afterPlasmaExplosionHit(tool,living,this,isCrit);
                 }
@@ -101,10 +110,11 @@ public class IonizedCannonProjectileEntity extends Projectile {
         }else if (this.getOwner() instanceof LivingEntity attacker){
             entity.hurt(DamageSource.mobAttack(attacker),damage);
         }
+        firstHit = false;
     }
 
     @Override
-    protected boolean canHitEntity(Entity targets) {
+    public boolean canHitEntity(Entity targets) {
         Entity entity =this.getOwner();
         if (entity==null){
             return false;

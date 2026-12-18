@@ -809,7 +809,7 @@
   "etshtinker.tool.tooltip.effectivefluid": "流体基础伤害",
 
   "item.etshtinker.ionized_cannon": "浓缩等离子重炮",
-  "item.etshtinker.ionized_cannon.description": "重型远距离近战武器，只能在主手使用。需要消耗各类流体来发射，详细的流体参数在JEI中列出。安装不同模块时具有不同的表现，新组装的射线炮默认使用声学震荡激发器模块。",
+  "item.etshtinker.ionized_cannon.description": "重型远距离近战武器，只能在主手使用。需要消耗各类流体来发射，详细的流体参数在JEI中列出。在物品栏中右键打开模块栏，安装不同模块时具有不同的表现，新组装的射线炮默认使用声学震荡激发器模块。",
   "tool_stat.etshtinker.plasmarange": "射程",
   "tool_stat.etshtinker.ionizer.plasmarange.description": "射线的最大距离",
   "tool_stat.etshtinker.cooldown": "冷却时间",
@@ -820,8 +820,12 @@
   "tool_stat.etshtinker.fluid_chamber.fluid_capacity.description": "额外增加的流体容量",
   "tool_stat.etshtinker.multiplasma": "多重射击",
   "tool_stat.etshtinker.multiplasma.description": "额外发射的等离子体射线数量",
-  "item.etshtinker.sonic_boom_module": "离子炮模块-声学震荡激发器",
-  "item.etshtinker.laser_module": "离子炮模块-激光切割机",
+  "item.etshtinker.sonic_boom_module": "声学震荡激发器模块",
+  "item.etshtinker.laser_module": "激光切割机模块",
+  "item.etshtinker.ammo_boost_module": "弹仓扩容模块",
+  "item.etshtinker.damage_boost_module": "伤害提升模块",
+  "item.etshtinker.cooldown_boost_module": "散热提效模块",
+  "item.etshtinker.sonic_boom_autofire_module": "自动声子激发模块",
 
 
   "etshtinker.tool.tooltip.fluidhasspecial" : "流体技能",
@@ -923,7 +927,7 @@
   "etshtinker.item.tooltip.nights_alloy3": "这种材料的存在则揭示了一个截然相反的过程。",
   "etshtinker.item.tooltip.activated_chroma_plate": "彩钢是与各种元素能量亲和度都很高的金属，",
   "etshtinker.item.tooltip.activated_chroma_plate3": "或许你会好奇进一步引入元素能量会发生什么...",
-  "etshtinker.item.tooltip.activated_chroma_plate2": "离子化的活化彩钢也许是个很好的切入点。",
+  "etshtinker.item.tooltip.activated_chroma_plate2": "声学震荡离子化的活化彩钢也许是个很好的切入点。",
   "etshtinker.item.tooltip.shift": "按下shift，聆听材料的故事...",
   "etshtinker.item.tooltip.telson": "被蜜蜂蛰时掉落。",
   "etshtinker.item.tooltip.entropic_ingot1": "有人说，热力学是一门悲观的学科，因为熵增定律意味着宇宙必定会在一片寂虚中终结。",
