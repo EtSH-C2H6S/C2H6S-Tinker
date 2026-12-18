@@ -46,18 +46,18 @@ public class BasicMainModuleItem extends ToolTipedItem implements IIonizedCannon
             boolean needCharging = moduleType.needCharging();
             boolean hasMagazine = moduleType.hasMagazine();
             boolean isAutoFire = moduleType.isAutoFire();
-            list.add(Component.literal("伤害倍率：" + moduleType.getDamageMultiplier(boostLevel) + "x")
+            list.add(Component.literal("伤害倍率：" + String.format("%.2f",moduleType.getDamageMultiplier(boostLevel)) + "x")
                     .withStyle(style -> style.withColor(0xFF7E00)));
-            list.add(Component.literal("流体消耗：" + moduleType.getFluidMultiplier(boostLevel) + "x")
+            list.add(Component.literal("流体消耗：" + String.format("%.2f",moduleType.getFluidMultiplier(boostLevel)) + "x")
                     .withStyle(style -> style.withColor(0xCF6600)));
-            list.add(Component.literal("射程范围：" + moduleType.getLength(boostLevel) + "x")
+            list.add(Component.literal("射程范围：" + String.format("%.2f",moduleType.getLength(boostLevel)) + "x")
                     .withStyle(style -> style.withColor(0xFF7E00)));
-            list.add(Component.literal("冷却速度：" + moduleType.getCooldownSpeed(boostLevel) + "x")
+            list.add(Component.literal("冷却速度：" + String.format("%.2f",moduleType.getCooldownSpeed(boostLevel)) + "x")
                     .withStyle(style -> style.withColor(0xCF6600)));
 
             list.add(Component.literal("需要蓄力：" + isOrNo(needCharging)).withStyle(ChatFormatting.YELLOW));
             if (needCharging) {
-                list.add(Component.literal(" ├蓄力速度：" + moduleType.getChargeSpeed(boostLevel) + "x")
+                list.add(Component.literal(" ├蓄力速度：" + String.format("%.2f",moduleType.getChargeSpeed(boostLevel)) + "x")
                         .withStyle(ChatFormatting.GOLD));
                 list.add(Component.literal(" └自动开火：" + isOrNo(isAutoFire))
                         .withStyle(isAutoFire ? ChatFormatting.GREEN : ChatFormatting.RED));
@@ -72,18 +72,18 @@ public class BasicMainModuleItem extends ToolTipedItem implements IIonizedCannon
             boolean needCharging = moduleType.needCharging(tool, inventory, moduleSlot);
             boolean hasMagazine = moduleType.hasMagazine(tool, inventory, moduleSlot);
             boolean isAutoFire = moduleType.isAutoFire(tool, inventory, moduleSlot);
-            list.add(Component.literal("伤害倍率：" + moduleType.getDamageMultiplier(tool, inventory, moduleSlot) + "x")
+            list.add(Component.literal("伤害倍率：" + String.format("%.2f",moduleType.getDamageMultiplier(tool, inventory, moduleSlot)) + "x")
                     .withStyle(style -> style.withColor(0xFF7E00)));
-            list.add(Component.literal("流体消耗：" + moduleType.getFluidMultiplier(tool, inventory, moduleSlot) + "x")
+            list.add(Component.literal("流体消耗：" + String.format("%.2f",moduleType.getFluidMultiplier(tool, inventory, moduleSlot)) + "x")
                     .withStyle(style -> style.withColor(0xCF6600)));
-            list.add(Component.literal("射程范围：" + moduleType.getLength(tool, inventory, moduleSlot) + "x")
+            list.add(Component.literal("射程范围：" + String.format("%.2f",moduleType.getLength(tool, inventory, moduleSlot)) + "x")
                     .withStyle(style -> style.withColor(0xFF7E00)));
-            list.add(Component.literal("冷却速度：" + moduleType.getCooldownSpeed(tool, inventory, moduleSlot) + "x")
+            list.add(Component.literal("冷却速度：" + String.format("%.2f",moduleType.getCooldownSpeed(tool, inventory, moduleSlot)) + "x")
                     .withStyle(style -> style.withColor(0xCF6600)));
 
             list.add(Component.literal("需要蓄力：" + isOrNo(needCharging)).withStyle(ChatFormatting.YELLOW));
             if (needCharging) {
-                list.add(Component.literal(" ├蓄力速度：" + moduleType.getChargeSpeed(tool, inventory, moduleSlot) + "x")
+                list.add(Component.literal(" ├蓄力速度：" + String.format("%.2f",moduleType.getChargeSpeed(tool, inventory, moduleSlot)) + "x")
                         .withStyle(ChatFormatting.GOLD));
                 list.add(Component.literal(" └自动开火：" + isOrNo(isAutoFire))
                         .withStyle(isAutoFire ? ChatFormatting.GREEN : ChatFormatting.RED));

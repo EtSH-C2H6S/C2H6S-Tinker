@@ -10,6 +10,8 @@ import com.c2h6s.etshtinker.tools.item.tinker.IonizedCannon.IonizedCannonModuleI
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
+import com.mojang.math.Vector3f;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -43,8 +45,48 @@ public class IonizedCannonModuleScreen extends AbstractContainerScreen<IonizedCa
     public void render(PoseStack poseStack, int mouseX, int mouseY, float partialTicks) {
         this.renderBackground(poseStack);
         super.render(poseStack, mouseX, mouseY, partialTicks);
+        this.renderRotatedModuleItems(poseStack);
         this.renderModuleBoostLevels(poseStack);
         this.renderTooltip(poseStack, mouseX, mouseY);
+    }
+
+    private void renderRotatedModuleItems(PoseStack poseStack) {
+        Optional<IonizedCannonModuleInventory> inventoryOptional = IonizedCannon.getModuleInventory(this.menu.getHostStack());
+        if (inventoryOptional.isEmpty()) {
+            return;
+        }
+        IonizedCannonModuleInventory inventory = inventoryOptional.get();
+        Minecraft minecraft = Minecraft.getInstance();
+        for (int i = 0; i < IonizedCannonModuleMenu.MODULE_SLOTS; i++) {
+            IonizedCannon.IonizedCannonModuleSlot moduleSlot = inventory.getSlot(i);
+            if (moduleSlot.isEmpty() || !(moduleSlot.moduleItem instanceof IIonizedCannonLevelModuleItem level) || !level.canRotate() || moduleSlot.rotation == 0) {
+                continue;
+            }
+            Slot menuSlot = this.menu.getSlot(i);
+            ItemStack stack = new ItemStack(moduleSlot.moduleItem);
+            int x = this.leftPos + menuSlot.x;
+            int y = this.topPos + menuSlot.y;
+            RenderSystem.setShaderColor(1, 1, 1, 1);
+            RenderSystem.setShaderTexture(0, TEXTURE);
+            RenderSystem.disableDepthTest();
+            this.blit(poseStack, x - 1, y - 1, menuSlot.x - 1, menuSlot.y - 1, 18, 18);
+            RenderSystem.enableDepthTest();
+            PoseStack modelView = RenderSystem.getModelViewStack();
+            modelView.pushPose();
+            modelView.translate(x + 8, y + 8, 0);
+            modelView.mulPose(Vector3f.ZP.rotationDegrees(90f * moduleSlot.rotation));
+            RenderSystem.applyModelViewMatrix();
+            minecraft.getItemRenderer().blitOffset = 100f;
+            minecraft.getItemRenderer().renderAndDecorateItem(stack, -8, -8);
+            minecraft.getItemRenderer().blitOffset = 0f;
+            modelView.popPose();
+            RenderSystem.applyModelViewMatrix();
+            if (this.hoveredSlot == menuSlot) {
+                RenderSystem.disableDepthTest();
+                renderSlotHighlight(poseStack, x, y, 100);
+                RenderSystem.enableDepthTest();
+            }
+        }
     }
 
     @Override

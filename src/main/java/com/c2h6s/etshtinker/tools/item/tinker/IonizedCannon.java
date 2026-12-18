@@ -111,7 +111,7 @@ public class IonizedCannon extends ModifiableItem {
         var inventoryOptional = getModuleInventory(stack);
         if (inventoryOptional.isPresent()){
             var inventory = inventoryOptional.get();
-            if (inventory.getSlot(toolData.getInt(KEY_CURRENT_MODULE)).isEmpty())
+            if (inventory.getSlot(toolData.getInt(KEY_CURRENT_MODULE)).isEmpty()||!(inventory.getSlot(toolData.getInt(KEY_CURRENT_MODULE)).moduleItem instanceof IIonizedCannonMainModuleItem))
                 findNextModule(stack,player);
             return inventory.getSlot(toolData.getInt(KEY_CURRENT_MODULE));
         }
@@ -148,7 +148,7 @@ public class IonizedCannon extends ModifiableItem {
     }
     public static IonizedCannonModuleSlot getOrFindModule(IonizedCannonModuleInventory inventory,IToolStackView tool,@Nullable Player player){
         var toolData = tool.getPersistentData();
-        if (inventory.getSlot(toolData.getInt(KEY_CURRENT_MODULE)).isEmpty())
+        if (inventory.getSlot(toolData.getInt(KEY_CURRENT_MODULE)).isEmpty()||!(inventory.getSlot(toolData.getInt(KEY_CURRENT_MODULE)).moduleItem instanceof IIonizedCannonMainModuleItem))
                 findNextModule(inventory,tool,player);
         return inventory.getSlot(toolData.getInt(KEY_CURRENT_MODULE));
     }
