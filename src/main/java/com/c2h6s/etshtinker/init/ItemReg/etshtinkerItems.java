@@ -130,15 +130,15 @@ public class etshtinkerItems {
             )));
     public static final RegistryObject<Item> SONIC_BOOM_AUTOFIRE_MODULE = ITEMS.register("sonic_boom_autofire_module", () -> new BasicBoostModuleItem(new SonicBoomAutoFireModule(),
             List.of(
-                    Component.literal("置于模块栏内时：强化与其相邻的兼容主模块").withStyle(ChatFormatting.AQUA),
-                    Component.literal("使声学震荡激发器模块无需手动蓄力即可自动开火").withStyle(ChatFormatting.GREEN),
+                    Component.literal("置于模块栏内时：强化与其相邻且兼容的主要模块").withStyle(ChatFormatting.AQUA),
+                    Component.literal("启用自动开火").withStyle(ChatFormatting.GREEN),
                     Component.literal("仅兼容声学震荡激发器模块").withStyle(ChatFormatting.RED)
             )));
     public static final RegistryObject<Item> SCATTER_BLASTER_MODULE = ITEMS.register("scatter_blaster_module", () -> new BasicMainModuleItem(new ScatterBlasterMainModule(),
             List.of(
                     Component.literal("置于模块栏内时：赋予浓缩等离子重炮新的攻击方式").withStyle(ChatFormatting.AQUA),
-                    Component.literal("向前喷射大范围的等离子散射束，蓄力进度达到80%时会额外自动开火一次").withStyle(ChatFormatting.GREEN),
-                    Component.literal("散射束会命中路径上的多个目标，距离越近且瞄准越精确的目标受到的伤害次数越多").withStyle(style -> style.withColor(0xB5E61D))
+                    Component.literal("将高温金属化作散弹向敌人倾泻，目标距离越近威力越大").withStyle(ChatFormatting.GREEN),
+                    Component.literal("一次完整蓄力会攻击2次，不使用熔融金属作为弹药会令威力大打折扣").withStyle(style -> style.withColor(0xB5E61D))
             )));
     public static final RegistryObject<Item> FORWARD_LEVEL_MODULE = ITEMS.register("forward_level_module", () -> new BasicRotateLevelModule(
             Map.of(new Vector2i(1,0),1,new Vector2i(2,0),1,new Vector2i(3,0),1),
