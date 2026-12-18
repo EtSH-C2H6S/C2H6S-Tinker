@@ -36,7 +36,7 @@ public class ScatterBlasterProjectile extends IonizedCannonProjectileEntity {
         if (!fluid.getFluid().is(TinkerTags.Fluids.METAL_TOOLTIPS)) damage*=0.5f;
         super.shootByPlayer(tool, level, player, inventory, slot, shootType, fluid, damage, length, scatter + 12, scale);
         this.launchPos = this.position();
-        var offset = player.getLookAngle().cross(new Vec3(0.01,0,0.001)).normalize().scale(-0.2f);
+        var offset = player.getLookAngle().cross(new Vec3(0.01,1,0.001)).normalize().scale(0.25f);
         level.playSound(null,player, SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.PLAYERS,1.5f,1);
         level.playSound(null,player, SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS,1.5f,1);
         if (!level.isClientSide) {
