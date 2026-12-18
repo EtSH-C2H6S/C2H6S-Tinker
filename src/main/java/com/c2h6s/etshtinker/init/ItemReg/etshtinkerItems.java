@@ -4,6 +4,8 @@ import com.c2h6s.etshtinker.Entities.*;
 import com.c2h6s.etshtinker.init.etshtinkerTab;
 import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.BasicBoostModuleItem;
 import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.BasicMainModuleItem;
+import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.BasicRotateLevelModule;
+import com.c2h6s.etshtinker.util.Vector2i;
 import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.boostModules.AmmoBoostModule;
 import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.boostModules.CooldownBoostModule;
 import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.boostModules.DamageBoostModule;
@@ -30,6 +32,7 @@ import com.c2h6s.etshtinker.tools.definition.toolDefinitions;
 import slimeknights.tconstruct.library.tools.part.ToolPartItem;
 
 import java.util.List;
+import java.util.Map;
 
 import static com.c2h6s.etshtinker.etshtinker.MOD_ID;
 import static com.c2h6s.etshtinker.init.etshtinkerTab.TOOLS;
@@ -134,8 +137,13 @@ public class etshtinkerItems {
     public static final RegistryObject<Item> SCATTER_BLASTER_MODULE = ITEMS.register("scatter_blaster_module", () -> new BasicMainModuleItem(new ScatterBlasterMainModule(),
             List.of(
                     Component.literal("置于模块栏内时：赋予浓缩等离子重炮新的攻击方式").withStyle(ChatFormatting.AQUA),
-                    Component.literal("将炽热等离子体化作多发散弹洒向敌人，对近距离目标效果更佳").withStyle(ChatFormatting.GREEN),
-                    Component.literal("一次完整蓄力会攻击2次，若不使用熔融金属作为弹药伤害会大打折扣").withStyle(style -> style.withColor(0xB5E61D))
+                    Component.literal("向前喷射大范围的等离子散射束，蓄力进度达到80%时会额外自动开火一次").withStyle(ChatFormatting.GREEN),
+                    Component.literal("散射束会命中路径上的多个目标，距离越近且瞄准越精确的目标受到的伤害次数越多").withStyle(style -> style.withColor(0xB5E61D))
+            )));
+    public static final RegistryObject<Item> FORWARD_LEVEL_MODULE = ITEMS.register("forward_level_module", () -> new BasicRotateLevelModule(
+            Map.of(new Vector2i(1,0),1,new Vector2i(2,0),1,new Vector2i(3,0),1),
+            List.of(
+                    Component.literal("置于模块栏内时：增加特定位置槽位的增幅等级").withStyle(ChatFormatting.AQUA)
             )));
 
 

@@ -25,6 +25,7 @@ public class packetHandler {
         INSTANCE.messageBuilder(FluidChamberSync.class,id++, NetworkDirection.PLAY_TO_CLIENT).decoder(FluidChamberSync::new).encoder(FluidChamberSync::encode).consumerMainThread(FluidChamberSync::handle).add();
         INSTANCE.messageBuilder(IonizedCannonChargeSync.class,id++, NetworkDirection.PLAY_TO_CLIENT).decoder(IonizedCannonChargeSync::new).encoder(IonizedCannonChargeSync::encode).consumerMainThread(IonizedCannonChargeSync::handle).add();
         INSTANCE.messageBuilder(ScatterFlamePacket.class,id++, NetworkDirection.PLAY_TO_CLIENT).decoder(ScatterFlamePacket::new).encoder(ScatterFlamePacket::encode).consumerMainThread(ScatterFlamePacket::handle).add();
+        INSTANCE.messageBuilder(RotateIonizedCannonModulePacket.class,id++, NetworkDirection.PLAY_TO_SERVER).decoder(RotateIonizedCannonModulePacket::decode).encoder(RotateIonizedCannonModulePacket::encode).consumerMainThread(RotateIonizedCannonModulePacket::handle).add();
     }
 
     public static <MSG> void sendToServer(MSG msg){

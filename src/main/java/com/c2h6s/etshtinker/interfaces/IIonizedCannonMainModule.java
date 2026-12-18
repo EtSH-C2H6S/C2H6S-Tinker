@@ -86,7 +86,7 @@ public interface IIonizedCannonMainModule extends IIonizedCannonModule{
         }
         return delay < 10.0F ? delay * 0.7F + 3.0F : delay;
     }
-    default float calculateBoostModules(IToolStackView tool,IonizedCannon.IonizedCannonModuleInventory inventory, IonizedCannon.IonizedCannonModuleSlot slot,String key,float value,float baseValue){
+    default float calculateBoostModules(IToolStackView tool,IonizedCannon.IonizedCannonModuleInventory inventory, IonizedCannon.IonizedCannonModuleSlot slot,String key,float baseValue,float value){
         AtomicDouble atomicDouble = new AtomicDouble(value);
         inventory.getActiveSlotsRelativeTo(slot).forEach(slot1->{
             if (slot1.moduleItem instanceof IIonizedCannonModuleItem moduleItem&&moduleItem.getModule() instanceof IIonizedCannonBoostModule boostModule&&boostModule.isCompactableTo(tool,this,slot,inventory)){

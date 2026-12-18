@@ -37,6 +37,8 @@ public class BasicBoostModuleItem extends ToolTipedItem implements IIonizedCanno
     public void addTooltipsWithModuleInventory(ItemStack stack, @Nullable Level level, List<Component> list, TooltipFlag tooltipFlag, ToolStack tool, int boostLevel, @Nullable IonizedCannon.IonizedCannonModuleInventory inventory, @Nullable IonizedCannon.IonizedCannonModuleSlot moduleSlot) {
         super.appendHoverText(stack, level, list, tooltipFlag);
         getBoostModule().getBoostedExtraTooltips(stack,level,list,tooltipFlag,tool,boostLevel,inventory,moduleSlot);
+        if (getBoostModule().isUnique())
+            list.add(Component.literal("此模块只能安装一个").withStyle(ChatFormatting.RED));
         list.add(Component.literal("浓缩等离子重炮-强化模块").withStyle(style -> style.withColor(0x80AEFF)));
     }
 }

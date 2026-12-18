@@ -5,6 +5,7 @@ import com.c2h6s.etshtinker.etshtinker;
 import com.c2h6s.etshtinker.init.ItemReg.etshtinkerItems;
 import com.c2h6s.etshtinker.init.etshtinkerHook;
 import com.c2h6s.etshtinker.init.etshtinkerToolStats;
+import com.c2h6s.etshtinker.interfaces.IIonizedCannonLevelModuleItem;
 import com.c2h6s.etshtinker.interfaces.IIonizedCannonMainModule;
 import com.c2h6s.etshtinker.interfaces.IIonizedCannonMainModuleItem;
 import com.c2h6s.etshtinker.interfaces.IIonizedCannonModuleItem;
@@ -462,6 +463,7 @@ public class IonizedCannon extends ModifiableItem {
         public static final ResourceLocation KEY_INVENTORY = etshtinker.getResourceLoc("modules");
         public static final String KEY_ITEM = "i";
         public static final String KEY_BOOST_LEVEL = "l";
+        public static final String KEY_ROTATION = "r";
         private final CompoundTag inventoryNBT;
         private IonizedCannonModuleSlot[] slotCache = null;
 
@@ -489,7 +491,8 @@ public class IonizedCannon extends ModifiableItem {
                 for (int i = 0; i < cache.length; i++) {
                     if (inventoryNBT.contains(String.valueOf(i),Tag.TAG_COMPOUND)) {
                         var slotNbt = inventoryNBT.getCompound(String.valueOf(i));
-                        cache[i] = new IonizedCannonModuleSlot(i, ForgeRegistries.ITEMS.getValue(new ResourceLocation(slotNbt.getString(KEY_ITEM))),slotNbt.getInt(KEY_BOOST_LEVEL));
+                        int rotation = slotNbt.contains(KEY_ROTATION,Tag.TAG_INT)?slotNbt.getInt(KEY_ROTATION):0;
+                        cache[i] = new IonizedCannonModuleSlot(i, ForgeRegistries.ITEMS.getValue(new ResourceLocation(slotNbt.getString(KEY_ITEM))),slotNbt.getInt(KEY_BOOST_LEVEL),rotation);
                     } else {
                         cache[i] = IonizedCannonModuleSlot.empty(i);
                     }
@@ -521,12 +524,55 @@ public class IonizedCannon extends ModifiableItem {
 
 
         public void setSlot(int index,IonizedCannonModuleSlot slot){
+            IonizedCannonModuleSlot old = getSlot(index);
+            if (!old.isEmpty() && old.moduleItem instanceof IIonizedCannonLevelModuleItem oldLevel) {
+                if (oldLevel.canRotate())
+                    applyLevelBoost(oldLevel.getBoostLevelMap(old.rotation),index,-1);
+                else applyLevelBoost(oldLevel.getBoostLevelMap(),index,-1);
+            }
+            rawSetSlot(index,slot);
+            if (!slot.isEmpty() && slot.moduleItem instanceof IIonizedCannonLevelModuleItem newLevel) {
+                if (newLevel.canRotate())
+                    applyLevelBoost(newLevel.getBoostLevelMap(slot.rotation),index,1);
+                else applyLevelBoost(newLevel.getBoostLevelMap(),index,1);
+            }
+            saveToTool();
+        }
+
+        public void rotateSlot(int index){
+            IonizedCannonModuleSlot slot = getSlot(index);
+            if (slot.isEmpty() || !(slot.moduleItem instanceof IIonizedCannonLevelModuleItem level) || !level.canRotate()) return;
+            applyLevelBoost(level.getBoostLevelMap(slot.rotation),index,-1);
+            int newRotation = (slot.rotation+1)%4;
+            rawSetSlot(index,new IonizedCannonModuleSlot(index,slot.moduleItem,slot.boostLevel,newRotation));
+            applyLevelBoost(level.getBoostLevelMap(newRotation),index,1);
+            saveToTool();
+        }
+
+        private void rawSetSlot(int index,IonizedCannonModuleSlot slot){
             CompoundTag slotNBT = new CompoundTag();
             slotNBT.putString(KEY_ITEM,ForgeRegistries.ITEMS.getKey(slot.moduleItem).toString());
             slotNBT.putInt(KEY_BOOST_LEVEL,slot.boostLevel);
+            if (slot.rotation!=0)
+                slotNBT.putInt(KEY_ROTATION,slot.rotation);
             inventoryNBT.put(String.valueOf(index),slotNBT);
             if (slotCache != null) slotCache[index] = slot;
-            saveToTool();
+        }
+
+        private void applyLevelBoost(Map<Vector2i,Integer> map,int index,int direction){
+            if (map == null) return;
+            int x = index % 9;
+            int y = index / 9;
+            for (Map.Entry<Vector2i,Integer> entry : map.entrySet()){
+                if (entry.getKey() == null || entry.getValue() == null) continue;
+                int tx = x + entry.getKey().x;
+                int ty = y + entry.getKey().y;
+                if (tx < 0 || tx > 8 || ty < 0 || ty > 2) continue;
+                int targetIndex = 9*ty+tx;
+                if (targetIndex == index) continue;
+                IonizedCannonModuleSlot target = getSlot(targetIndex);
+                rawSetSlot(targetIndex,new IonizedCannonModuleSlot(targetIndex,target.moduleItem,target.boostLevel + direction*entry.getValue()));
+            }
         }
 
         @Override
@@ -581,18 +627,23 @@ public class IonizedCannon extends ModifiableItem {
         public final int index;
         public final @Nonnull Item moduleItem;
         public final int boostLevel;
+        public final int rotation;
         public static IonizedCannonModuleSlot empty(int index){
-            return new IonizedCannonModuleSlot(index, Items.AIR,0);
+            return new IonizedCannonModuleSlot(index, Items.AIR,0,0);
         }
 
         public boolean isEmpty(){
             return moduleItem==Items.AIR;
         }
 
-        public IonizedCannonModuleSlot(int index, Item moduleItem, int boostLevel) {
+        public IonizedCannonModuleSlot(int index, Item moduleItem, int boostLevel,int rotation) {
             this.index = index;
             this.moduleItem = moduleItem!=null?moduleItem:Items.AIR;
             this.boostLevel = boostLevel;
+            this.rotation = rotation;
+        }
+        public IonizedCannonModuleSlot(int index, Item moduleItem, int boostLevel) {
+            this(index,moduleItem,boostLevel,0);
         }
     }
 

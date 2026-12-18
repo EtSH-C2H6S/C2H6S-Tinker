@@ -1,7 +1,10 @@
 package com.c2h6s.etshtinker.client.screen;
 
+import com.c2h6s.etshtinker.interfaces.IIonizedCannonLevelModuleItem;
 import com.c2h6s.etshtinker.interfaces.IIonizedCannonModuleDisplay;
 import com.c2h6s.etshtinker.menu.IonizedCannonModuleMenu;
+import com.c2h6s.etshtinker.network.handler.packetHandler;
+import com.c2h6s.etshtinker.network.packet.RotateIonizedCannonModulePacket;
 import com.c2h6s.etshtinker.tools.item.tinker.IonizedCannon;
 import com.c2h6s.etshtinker.tools.item.tinker.IonizedCannon.IonizedCannonModuleInventory;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -80,6 +83,18 @@ public class IonizedCannonModuleScreen extends AbstractContainerScreen<IonizedCa
                     0xFFFFFF, true, innerPose.last().pose(), bufferSource, false, 0, 15728880);
         }
         bufferSource.endBatch();
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 1 && this.hoveredSlot instanceof IonizedCannonModuleMenu.ModuleSlot moduleSlot) {
+            ItemStack stack = moduleSlot.getItem();
+            if (stack.getItem() instanceof IIonizedCannonLevelModuleItem level && level.canRotate()) {
+                packetHandler.sendToServer(new RotateIonizedCannonModulePacket(moduleSlot.getSlotIndex()));
+                return true;
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override

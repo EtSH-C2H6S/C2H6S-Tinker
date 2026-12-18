@@ -32,4 +32,15 @@ public class Vector2i {
         return this.add(vector2i.reverse());
     }
 
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof Vector2i vector2i)) return false;
+        return this.x == vector2i.x && this.y == vector2i.y;
+    }
+
+    @Override
+    public int hashCode() {
+        return this.x * 31 + this.y;
+    }
 }

@@ -827,6 +827,7 @@
   "item.etshtinker.cooldown_boost_module": "散热提效模块",
   "item.etshtinker.sonic_boom_autofire_module": "自动声子激发模块",
   "item.etshtinker.scatter_blaster_module": "散射爆破器模块",
+  "item.etshtinker.forward_level_module": "等级模块“前进”",
 
 
   "etshtinker.tool.tooltip.fluidhasspecial" : "流体技能",
