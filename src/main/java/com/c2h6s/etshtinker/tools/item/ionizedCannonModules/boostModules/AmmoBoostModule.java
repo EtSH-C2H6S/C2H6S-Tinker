@@ -26,8 +26,11 @@ public class AmmoBoostModule implements IIonizedCannonBoostModule {
 
     @Override
     public float getBoost(IToolStackView tool, IonizedCannon.IonizedCannonModuleInventory inventory, IonizedCannon.IonizedCannonModuleSlot moduleSlot, String key, float baseValue, float value) {
-        if (key.equals(KEY_AMMO)&&moduleSlot.boostLevel>=0) {
-            return value + 1 + moduleSlot.boostLevel;
+        if (moduleSlot.boostLevel>=0) {
+            if (key.equals(KEY_AMMO))
+                return value + 1 + moduleSlot.boostLevel;
+            if (key.equals(KEY_FLUID)&&moduleSlot.boostLevel>0)
+                return value + 0.1f * baseValue * moduleSlot.boostLevel;
         }
         return value;
     }
@@ -37,6 +40,10 @@ public class AmmoBoostModule implements IIonizedCannonBoostModule {
         if (inventory!=null&&moduleSlot!=null&&moduleSlot.boostLevel>=0){
             list.add(Component.literal("弹仓容量：+"+getBoost(tool,inventory,moduleSlot,KEY_AMMO,0,0))
                     .withStyle(style -> style.withColor(0xFF7E00)));
+            if (boostLevel>0){
+                list.add(Component.literal("流体消耗：+"+0.1f*boostLevel+"%")
+                        .withStyle(style -> style.withColor(0xCF6600)));
+            }
         }
     }
 }

@@ -17,6 +17,6 @@ public class fastcooling extends EtshModifieriii implements ToolStatsModifierHoo
     }
     @Override
     public void addToolStats(IToolContext context, ModifierEntry modifier, ModifierStatsBuilder builder) {
-        etshtinkerToolStats.COOLDOWN.multiply(builder,1-0.1*modifier.getLevel());
+        etshtinkerToolStats.COOLDOWN.percent(builder,-0.04*modifier.getLevel());
     }
 }

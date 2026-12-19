@@ -27,7 +27,7 @@ public class CooldownBoostModule implements IIonizedCannonBoostModule {
     @Override
     public float getBoost(IToolStackView tool, IonizedCannon.IonizedCannonModuleInventory inventory, IonizedCannon.IonizedCannonModuleSlot moduleSlot, String key, float baseValue, float value) {
         if (key.equals(KEY_COOLDOWN)&&moduleSlot.boostLevel>=0) {
-            return value + 0.1f + 0.025f * baseValue * moduleSlot.boostLevel;
+            return value + 0.1f + 0.04f * baseValue * moduleSlot.boostLevel;
         }
         return value;
     }
@@ -38,7 +38,7 @@ public class CooldownBoostModule implements IIonizedCannonBoostModule {
             if (moduleSlot.boostLevel>=0) {
                 list.add(Component.literal("冷却速度：+"+0.1f+"x")
                         .withStyle(style -> style.withColor(0xFF7E00)));
-                list.add(Component.literal("冷却速度：+" + 2.5f * boostLevel + "%")
+                list.add(Component.literal("冷却速度：+" + 4f * boostLevel + "%")
                         .withStyle(style -> style.withColor(0xFF7E00)));
             }
         } else list.add(Component.literal("冷却速度：+"+0.1f+"x")
