@@ -44,10 +44,10 @@ public class ionizerFluidMapMek {
         fluidParts.put(molten_ultra_dense.get(),plasmaexplosionpurple.get());
         fluidDmg.put(molten_ultra_dense.get(),8f);
         fluidParts.put(unstable_exotic_matter.get(),plasmaexplosiongreen.get());
-        fluidDmg.put(unstable_exotic_matter.get(),2.25f);
+        fluidDmg.put(unstable_exotic_matter.get(),2f);
         fluidSpecial.put(unstable_exotic_matter.get(),"tracking");
         fluidParts.put(stablized_exotic_matter.get(),plasmaexplosiongreen.get());
-        fluidDmg.put(stablized_exotic_matter.get(),5f);
+        fluidDmg.put(stablized_exotic_matter.get(),3.75f);
         fluidSpecial.put(stablized_exotic_matter.get(),"tracking");
         fluidParts.put(annihilating_plasma.get(),plasmaexplosionpurple.get());
         fluidDmg.put(annihilating_plasma.get(),12F);
