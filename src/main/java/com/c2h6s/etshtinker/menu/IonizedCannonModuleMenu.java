@@ -10,11 +10,13 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import javax.annotation.Nullable;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class IonizedCannonModuleMenu extends AbstractContainerMenu {
@@ -23,6 +25,9 @@ public class IonizedCannonModuleMenu extends AbstractContainerMenu {
     private final Player player;
     private final int hostSlotIndex;
     private final SimpleContainer mirror = new SimpleContainer(MODULE_SLOTS);
+    /** module data of the stack currently held by the player (picked up from a module slot), server side only */
+    @Nullable
+    private IonizedCannonModuleSlot carriedModuleData;
 
     /** Client side factory, reads the host slot index from the buffer */
     public IonizedCannonModuleMenu(int id, Inventory playerInventory, FriendlyByteBuf buf) {
@@ -66,6 +71,26 @@ public class IonizedCannonModuleMenu extends AbstractContainerMenu {
     }
 
     @Override
+    public void clicked(int slotId, int button, ClickType clickType, Player playerIn) {
+        // the carried stack is dropped, no slot can receive its module data afterwards
+        if (clickType == ClickType.THROW || (clickType == ClickType.PICKUP && slotId == -999)) {
+            this.carriedModuleData = null;
+        }
+        super.clicked(slotId, button, clickType, playerIn);
+    }
+
+    /** returns the module data tracked for the stack being placed, or null if the stack is a fresh module */
+    @Nullable
+    private IonizedCannonModuleSlot consumeCarriedModuleData(ItemStack stack) {
+        IonizedCannonModuleSlot data = this.carriedModuleData;
+        this.carriedModuleData = null;
+        if (data == null || data.isEmpty() || data.moduleItem != stack.getItem()) {
+            return null;
+        }
+        return data;
+    }
+
+    @Override
     public ItemStack quickMoveStack(Player playerIn, int index) {
         Slot slot = this.slots.get(index);
         if (!slot.hasItem()) {
@@ -96,7 +121,8 @@ public class IonizedCannonModuleMenu extends AbstractContainerMenu {
     /**
      * Slot bound to the mirror container. Every server side write is also
      * written through to the module NBT of the host cannon stack,
-     * preserving the boost level stored at this slot position.
+     * preserving the boost level stored at this slot position, while the
+     * rotation is carried with the module stack itself instead of the slot index.
      */
     public class ModuleSlot extends Slot {
         public ModuleSlot(int index, int x, int y) {
@@ -117,27 +143,51 @@ public class IonizedCannonModuleMenu extends AbstractContainerMenu {
 
         @Override
         public void set(ItemStack stack) {
+            ItemStack oldStack = this.getItem();
+            IonizedCannonModuleSlot oldData = null;
+            IonizedCannonModuleSlot incomingData = null;
+            if (!player.getLevel().isClientSide) {
+                if (!stack.isEmpty()) {
+                    incomingData = consumeCarriedModuleData(stack);
+                }
+                oldData = getModuleSlotData();
+            }
             super.set(stack);
             if (!player.getLevel().isClientSide) {
-                writeToModuleInventory(stack.isEmpty() ? Items.AIR : stack.getItem());
+                if (!oldStack.isEmpty() && oldStack != stack) {
+                    // the module previously in this slot leaves to the cursor/hotbar, its rotation follows it
+                    carriedModuleData = oldData;
+                }
+                writeToModuleInventory(stack.isEmpty() ? Items.AIR : stack.getItem(), incomingData == null ? 0 : incomingData.rotation);
             }
         }
 
         @Override
         public ItemStack remove(int amount) {
+            IonizedCannonModuleSlot oldData = null;
+            if (!player.getLevel().isClientSide) {
+                oldData = getModuleSlotData();
+            }
             ItemStack taken = super.remove(amount);
             if (!player.getLevel().isClientSide && !taken.isEmpty()) {
-                writeToModuleInventory(Items.AIR);
+                // the module is picked up, its rotation now follows the carried stack
+                carriedModuleData = oldData;
+                writeToModuleInventory(Items.AIR, 0);
             }
             return taken;
         }
 
-        private void writeToModuleInventory(Item item) {
+        private IonizedCannonModuleSlot getModuleSlotData() {
+            return IonizedCannon.getModuleInventory(getHostStack())
+                    .map(inv -> inv.getSlot(this.getSlotIndex()))
+                    .orElseGet(() -> IonizedCannonModuleSlot.empty(this.getSlotIndex()));
+        }
+
+        private void writeToModuleInventory(Item item, int rotation) {
             IonizedCannon.getModuleInventory(getHostStack()).ifPresent(inv -> {
                 int index = this.getSlotIndex();
-                var slot = inv.getSlot(index);
-                int boost = slot.boostLevel;
-                inv.setSlot(index, new IonizedCannonModuleSlot(index, item, boost,slot.rotation));
+                int boost = inv.getSlot(index).boostLevel;
+                inv.setSlot(index, new IonizedCannonModuleSlot(index, item, boost, rotation));
             });
         }
     }

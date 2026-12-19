@@ -34,7 +34,7 @@ public class LaserGunMainModule implements IIonizedCannonMainModule {
 
     @Override
     public float getDamageMultiplier(int boostLevel) {
-        return 0.25f*(1+boostLevel*0.1f);
+        return 0.15f*(1+boostLevel*0.1f);
     }
 
     @Override

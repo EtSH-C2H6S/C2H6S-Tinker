@@ -612,7 +612,7 @@ public class IonizedCannon extends ModifiableItem {
                 int targetIndex = 9*ty+tx;
                 if (targetIndex == index) continue;
                 IonizedCannonModuleSlot target = getSlot(targetIndex);
-                rawSetSlot(targetIndex,new IonizedCannonModuleSlot(targetIndex,target.moduleItem,target.boostLevel + direction*entry.getValue()));
+                rawSetSlot(targetIndex,new IonizedCannonModuleSlot(targetIndex,target.moduleItem,target.boostLevel + direction*entry.getValue(),target.rotation));
             }
         }
 
