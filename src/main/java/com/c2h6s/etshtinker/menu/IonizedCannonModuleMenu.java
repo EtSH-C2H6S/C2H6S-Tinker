@@ -15,6 +15,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
+import java.util.concurrent.atomic.AtomicBoolean;
+
 public class IonizedCannonModuleMenu extends AbstractContainerMenu {
     public static final int MODULE_SLOTS = 27;
 
@@ -103,7 +105,9 @@ public class IonizedCannonModuleMenu extends AbstractContainerMenu {
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            return stack.getItem() instanceof IIonizedCannonModuleItem && !this.hasItem();
+            if (stack.isEmpty()||!(stack.getItem() instanceof IIonizedCannonModuleItem moduleItem)) return false;
+            if (moduleItem.getModule().isUnique()&&mirror.hasAnyMatching(stack1 -> stack1.is(stack.getItem()))) return false;
+            return !this.hasItem();
         }
 
         @Override
@@ -131,8 +135,9 @@ public class IonizedCannonModuleMenu extends AbstractContainerMenu {
         private void writeToModuleInventory(Item item) {
             IonizedCannon.getModuleInventory(getHostStack()).ifPresent(inv -> {
                 int index = this.getSlotIndex();
-                int boost = inv.getSlot(index).boostLevel;
-                inv.setSlot(index, new IonizedCannonModuleSlot(index, item, boost));
+                var slot = inv.getSlot(index);
+                int boost = slot.boostLevel;
+                inv.setSlot(index, new IonizedCannonModuleSlot(index, item, boost,slot.rotation));
             });
         }
     }

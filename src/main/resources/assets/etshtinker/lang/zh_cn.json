@@ -828,6 +828,12 @@
   "item.etshtinker.sonic_boom_autofire_module": "自动声子激发模块",
   "item.etshtinker.scatter_blaster_module": "散射爆破器模块",
   "item.etshtinker.forward_level_module": "等级模块“前进”",
+  "item.etshtinker.shield_level_module": "等级模块“盾牌”",
+  "item.etshtinker.parallel_cooling_universal_module": "并行冷却通用模块",
+  "item.etshtinker.sonic_universal_module": "声波改造通用模块",
+
+  "key.categories.etshtinker": "etshtinker",
+  "key.etshtinker.cycle_module": "循环至下一模块",
 
 
   "etshtinker.tool.tooltip.fluidhasspecial" : "流体技能",

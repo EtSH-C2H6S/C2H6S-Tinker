@@ -27,7 +27,7 @@ public class SonicBoomAutoFireModule implements IIonizedCannonBoostModule {
 
     @Override
     public float getBoost(IToolStackView tool, IonizedCannon.IonizedCannonModuleInventory inventory, IonizedCannon.IonizedCannonModuleSlot moduleSlot, String key, float baseValue, float value) {
-        if (key.equals(KEY_AUTOFIRE)) {
+        if (key.equals(KEY_AUTOFIRE)&&moduleSlot.boostLevel>=0) {
             return 1f;
         }
         return value;

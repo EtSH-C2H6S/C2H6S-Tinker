@@ -106,8 +106,8 @@ public interface IIonizedCannonMainModule extends IIonizedCannonModule{
     void onUseTick(Level level, Player player, IToolStackView tool, int chargeRemaining,@Nullable IonizedCannon.IonizedCannonModuleInventory inventory, @Nullable IonizedCannon.IonizedCannonModuleSlot slot);
     void onFinishUsing(IToolStackView tool, Level level, Player player,@Nullable IonizedCannon.IonizedCannonModuleInventory inventory, @Nullable IonizedCannon.IonizedCannonModuleSlot slot);
     void onReleaseUsing(ItemStack stack, Level level, Player player, int timeLeft,@Nullable IonizedCannon.IonizedCannonModuleInventory inventory, @Nullable IonizedCannon.IonizedCannonModuleSlot slot);
-    @Nullable IonizedCannonProjectileEntity getEntity(IToolStackView tool, Level level, Player player, @Nullable IonizedCannon.IonizedCannonModuleInventory inventory, @Nullable IonizedCannon.IonizedCannonModuleSlot slot);
+    IonizedCannonProjectileEntity getEntity(IToolStackView tool, Level level, Player player, @Nullable IonizedCannon.IonizedCannonModuleInventory inventory, @Nullable IonizedCannon.IonizedCannonModuleSlot slot);
     default boolean isCustomFireLogic(IToolStackView tool, Level level, Player player, @Nullable IonizedCannon.IonizedCannonModuleInventory inventory, @Nullable IonizedCannon.IonizedCannonModuleSlot slot){
-        return getEntity(tool,level,player,inventory,slot)==null;
+        return false;
     }
 }

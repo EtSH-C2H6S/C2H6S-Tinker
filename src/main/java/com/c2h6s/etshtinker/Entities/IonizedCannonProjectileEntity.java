@@ -1,5 +1,6 @@
 package com.c2h6s.etshtinker.Entities;
 
+import com.c2h6s.etshtinker.init.ItemReg.etshtinkerItems;
 import com.c2h6s.etshtinker.init.etshtinkerHook;
 import com.c2h6s.etshtinker.tools.FluidSpecial;
 import com.c2h6s.etshtinker.tools.FluidSpecialManager;
@@ -34,6 +35,7 @@ public class IonizedCannonProjectileEntity extends Projectile {
     public FluidStack fluidStack;
     public FluidSpecial fluidSpecial;
     public ToolStack tool;
+    public IonizedCannon.IonizedCannonModuleInventory inventory;
     public float damage =0;
     public IntOpenHashSet hitList = new IntOpenHashSet();
     public boolean firstHit = true;
@@ -88,6 +90,7 @@ public class IonizedCannonProjectileEntity extends Projectile {
         this.fluidSpecial = FluidSpecialManager.getFluidSpecial(fluid.getFluid());
         this.setPos(player.getEyePosition().x, player.getEyePosition().y - 0.5 * this.getBbHeight(), player.getEyePosition().z);
         this.scatter = scatter;
+        this.inventory = inventory;
         if (this.fluidSpecial!=null)
             fluidSpecial.onProjectileLaunch(player,tool,this);
         this.scatterLaunchDirection();
@@ -107,7 +110,9 @@ public class IonizedCannonProjectileEntity extends Projectile {
                     modifier.getHook(etshtinkerHook.PLASMA_EXPLOSION_HIT).beforePlasmaExplosionHit(tool,living,this,isCrit);
                 }
                 living.invulnerableTime = 0;
-                attackUtil.attackEntity(tool, attacker, InteractionHand.MAIN_HAND, living, ()->1, false, Util.getSlotType(InteractionHand.MAIN_HAND), damage, isCrit, true, true, true, 0);
+                if (this.inventory.hasItem(etshtinkerItems.SONIC_UNIVERSAL_MODULE.get()))
+                    entity.hurt(DamageSource.sonicBoom(attacker),this.damage);
+                else attackUtil.attackEntity(tool, attacker, InteractionHand.MAIN_HAND, living, ()->1, false, Util.getSlotType(InteractionHand.MAIN_HAND), damage, isCrit, true, true, true, 0);
                 living.invulnerableTime = 0;
                 if (this.fluidSpecial!=null)
                     this.fluidSpecial.applyAfterHit(attacker,this.tool,living,this.damage,this.firstHit,this);

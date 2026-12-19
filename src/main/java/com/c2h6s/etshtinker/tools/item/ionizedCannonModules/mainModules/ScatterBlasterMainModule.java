@@ -58,7 +58,7 @@ public class ScatterBlasterMainModule implements IIonizedCannonMainModule {
 
     @Override
     public float getCooldownSpeed(int boostLevel) {
-        return 0.75f*(1+0.15f*boostLevel);
+        return 0.3f*(1+0.15f*boostLevel);
     }
 
     @Override

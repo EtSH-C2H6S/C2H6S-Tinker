@@ -13,6 +13,8 @@ import com.c2h6s.etshtinker.menu.IonizedCannonModuleMenu;
 import com.c2h6s.etshtinker.network.handler.packetHandler;
 import com.c2h6s.etshtinker.network.packet.FluidChamberSync;
 import com.c2h6s.etshtinker.network.packet.IonizedCannonChargeSync;
+import com.c2h6s.etshtinker.network.packet.IonizedCannonCooldownSync;
+import com.c2h6s.etshtinker.network.packet.IonizedCannonModuleSync;
 import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.BasicMainModuleItem;
 import com.c2h6s.etshtinker.util.Vector2i;
 import net.minecraft.ChatFormatting;
@@ -66,6 +68,7 @@ import static com.c2h6s.etshtinker.interfaces.IIonizedCannonMainModule.TICKS_NOT
 
 
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import static slimeknights.tconstruct.library.tools.capability.fluid.ToolTankHelper.TANK_HELPER;
@@ -96,7 +99,6 @@ public class IonizedCannon extends ModifiableItem {
                 if (inventory.getSlot(index).moduleItem instanceof IIonizedCannonMainModuleItem){
                     toolData.putInt(KEY_CURRENT_MODULE,index);
                     newModuleFound = true;
-                    toolData.putInt(KEY_AMMO,0);
                     break;
                 }
             }
@@ -138,7 +140,6 @@ public class IonizedCannon extends ModifiableItem {
             if (inventory.getSlot(index).moduleItem instanceof IIonizedCannonMainModuleItem) {
                 toolData.putInt(KEY_CURRENT_MODULE, index);
                 newModuleFound = true;
-                toolData.putInt(KEY_AMMO,0);
                 break;
             }
         }
@@ -152,12 +153,22 @@ public class IonizedCannon extends ModifiableItem {
                 findNextModule(inventory,tool,player);
         return inventory.getSlot(toolData.getInt(KEY_CURRENT_MODULE));
     }
+    public static Optional<IonizedCannonModuleSlot> findModule(IonizedCannonModuleInventory inventory, Predicate<Item> moduleFilter) {
+        for (int i = 0; i < 27; i++) {
+            var slot = inventory.getSlot(i);
+            if (moduleFilter.test(slot.moduleItem)) {
+                return Optional.of(slot);
+            }
+        }
+        return Optional.empty();
+    }
 
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean isSelected) {
         super.inventoryTick(stack,level,entity,slot,isSelected);
         if (isSelected&&entity instanceof ServerPlayer player){
             ToolStack tool = ToolStack.from(stack);
+            packetHandler.sendToPlayer(new IonizedCannonModuleSync(tool.getPersistentData().getInt(KEY_CURRENT_MODULE)),player);
             FluidStack fluidStack  = TANK_HELPER.getFluid(tool);
             int vol = TANK_HELPER.getCapacity(tool);
             CompoundTag nbt = new CompoundTag();
@@ -177,7 +188,30 @@ public class IonizedCannon extends ModifiableItem {
         return consumption;
     }
     public static void applyModuleCooldown(Player playerIn, ToolStack tool, BasicMainModuleItem moduleItem, IIonizedCannonMainModule module, IonizedCannonModuleInventory inventory, IonizedCannonModuleSlot moduleSlot){
-        playerIn.getCooldowns().addCooldown(moduleItem, (int) (tool.getStats().getInt(etshtinkerToolStats.COOLDOWN)/module.getCooldownSpeed(tool,inventory,moduleSlot)));
+        playerIn.getCooldowns().addCooldown(moduleItem, (int)Math.max(2,tool.getStats().getInt(etshtinkerToolStats.COOLDOWN)/module.getCooldownSpeed(tool,inventory,moduleSlot)));
+    }
+    public static void syncCooldown(Player player, Item item){
+        if (player instanceof ServerPlayer serverPlayer) {
+            var cooldownInstance = player.getCooldowns().cooldowns.get(item);
+            if (cooldownInstance != null) {
+                packetHandler.sendToPlayer(new IonizedCannonCooldownSync(ForgeRegistries.ITEMS.getKey(item), cooldownInstance.startTime, cooldownInstance.endTime), serverPlayer);
+            }
+        }
+    }
+    public static void reload(ToolStack tool,IIonizedCannonMainModule module,Player player,BasicMainModuleItem moduleItem,IonizedCannonModuleInventory inventory,IonizedCannonModuleSlot moduleSlot,int consumption){
+        FluidStack fluid = TANK_HELPER.getFluid(tool);
+        var toolData = tool.getPersistentData();
+        int ammo = toolData.getInt(KEY_AMMO);
+        int ammoToAdd = module.getMagazineSize(tool,inventory,moduleSlot);
+        boolean enoughfluid = fluid.getAmount() >= consumption;
+        if (ammo<=0){
+            if (enoughfluid&&!wrongFluid(tool)){
+                if (!player.isCreative())
+                    TANK_HELPER.setFluid(tool,new FluidStack(fluid, fluid.getAmount() - consumption));
+                toolData.putInt(KEY_AMMO,ammo+ammoToAdd);
+                applyModuleCooldown(player,tool,moduleItem,module,inventory,moduleSlot);
+            }
+        }
     }
 
     /**
@@ -228,17 +262,8 @@ public class IonizedCannon extends ModifiableItem {
         boolean iscreative = playerIn.isCreative();
         boolean enoughfluid = fluid.getAmount() >= consumption;
 
-        if (hasMagazine&&!playerIn.getCooldowns().isOnCooldown(moduleItem)){
-            int ammo = toolData.getInt(KEY_AMMO);
-            int ammoToAdd = module.getMagazineSize(tool,inventory,moduleSlot);
-            if (ammo<=0){
-                if (enoughfluid&&!wrongFluid(tool)){
-                    if (!iscreative)
-                        TANK_HELPER.setFluid(tool,new FluidStack(fluid, fluid.getAmount() - consumption));
-                    toolData.putInt(KEY_AMMO,ammo+ammoToAdd);
-                    applyModuleCooldown(playerIn,tool,moduleItem,module,inventory,moduleSlot);
-                }
-            }
+        if (hasMagazine&&!playerIn.getCooldowns().isOnCooldown(moduleItem)&&toolData.getInt(KEY_AMMO)<=0){
+            reload(tool,module,playerIn,moduleItem,inventory,moduleSlot,consumption);
         }
         if (!needCharging){
             createPlasmaExplosion(tool,stack,worldIn,playerIn,0,moduleItem,module,inventory,moduleSlot,ShootTypes.SHOOT_WITHOUT_CHARGE,consumption);
@@ -325,7 +350,8 @@ public class IonizedCannon extends ModifiableItem {
         var toolData = tool.getPersistentData();
         boolean hasMagazine = module.hasMagazine(tool,inventory,moduleSlot);
         boolean canShoot = false;
-        if (module.isCustomFireLogic(tool,level,player,inventory,moduleSlot)||player.getCooldowns().isOnCooldown(moduleItem)) return;
+        if (player.getCooldowns().isOnCooldown(moduleItem)) return;
+        if (module.isCustomFireLogic(tool,level,player,inventory,moduleSlot)&&type!=ShootTypes.CUSTOM_LOGIC) return;
         if (type==ShootTypes.STOP_USING){
             int ticksRequired = module.getTicksMaxCharge(tool,inventory,moduleSlot,player);
             int totalTicks = itemStack.getUseDuration();
@@ -346,6 +372,21 @@ public class IonizedCannon extends ModifiableItem {
             canShoot = true;
         }
         if (canShoot){
+            IonizedCannon.findModule(inventory,item -> item==etshtinkerItems.PARALLEL_COOLING_UNIVERSAL_MODULE.get()).ifPresent(moduleSlot1 -> {
+                if (moduleSlot1.boostLevel>=0){
+                    float percentage = Math.min(moduleSlot1.boostLevel*0.25f+0.25f,1);
+                    List.copyOf(player.getCooldowns().cooldowns.keySet()).forEach(item -> {
+                        if (item instanceof IIonizedCannonMainModuleItem&&item!=moduleItem) {
+                            var cooldownInstance = player.getCooldowns().cooldowns.get(item);
+                            if (cooldownInstance!=null) {
+                                int toReduce = (int) ((cooldownInstance.endTime - cooldownInstance.startTime) * percentage);
+                                player.getCooldowns().cooldowns.put(item, new ItemCooldowns.CooldownInstance(cooldownInstance.startTime - toReduce, cooldownInstance.endTime - toReduce));
+                                syncCooldown(player,item);
+                            }
+                        }
+                    });
+                }
+            });
             var projectile = module.getEntity(tool,level,player,inventory,moduleSlot);
             float damage = getDamageMultiplier(tool,player)*module.getDamageMultiplier(tool,inventory,moduleSlot);
             if (projectile != null) {
@@ -393,7 +434,7 @@ public class IonizedCannon extends ModifiableItem {
         }
         return stack;
     }
-    public boolean wrongFluid(IToolStackView tool){
+    public static boolean wrongFluid(IToolStackView tool){
         Fluid fluid =TANK_HELPER.getFluid(tool).getFluid();
         return getFluidparticle(fluid) == null;
     }
@@ -669,6 +710,7 @@ public class IonizedCannon extends ModifiableItem {
         ON_USING,
         SHOOT_WITHOUT_CHARGE,
         FINISH_USING,
-        STOP_USING
+        STOP_USING,
+        CUSTOM_LOGIC
     }
 }

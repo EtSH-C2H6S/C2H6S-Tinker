@@ -2,9 +2,11 @@ package com.c2h6s.etshtinker.init.ItemReg;
 
 import com.c2h6s.etshtinker.Entities.*;
 import com.c2h6s.etshtinker.init.etshtinkerTab;
+import com.c2h6s.etshtinker.interfaces.IIonizedCannonModule;
 import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.BasicBoostModuleItem;
 import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.BasicMainModuleItem;
 import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.BasicRotateLevelModule;
+import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.BasicUniversalModuleItem;
 import com.c2h6s.etshtinker.util.Vector2i;
 import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.boostModules.AmmoBoostModule;
 import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.boostModules.CooldownBoostModule;
@@ -141,10 +143,24 @@ public class etshtinkerItems {
                     Component.literal("一次完整蓄力会攻击2次，不使用熔融金属作为弹药会令威力大打折扣").withStyle(style -> style.withColor(0xB5E61D))
             )));
     public static final RegistryObject<Item> FORWARD_LEVEL_MODULE = ITEMS.register("forward_level_module", () -> new BasicRotateLevelModule(
-            Map.of(new Vector2i(1,0),1,new Vector2i(2,0),1,new Vector2i(3,0),1),
-            List.of(
-                    Component.literal("置于模块栏内时：增加特定位置槽位的增幅等级").withStyle(ChatFormatting.AQUA)
-            )));
+            Map.of(new Vector2i(1,0),1,new Vector2i(2,0),1), List.of()));
+    public static final RegistryObject<Item> SHIELD_LEVEL_MODULE = ITEMS.register("shield_level_module", () -> new BasicRotateLevelModule(
+            Map.of(new Vector2i(1,0),2,new Vector2i(1,-1),1,new Vector2i(1,1),1,new Vector2i(-1,0),-1), List.of()){
+        @Override
+        public IIonizedCannonModule getModule() {
+            return LEVEL_MODULE_UNIQUE;
+        }
+    });
+    public static final RegistryObject<Item> PARALLEL_COOLING_UNIVERSAL_MODULE = ITEMS.register("parallel_cooling_universal_module",()->new BasicUniversalModuleItem(List.of(
+            Component.literal("置于模块栏内时：使浓缩等离子重炮获得被动增益").withStyle(ChatFormatting.AQUA),
+            Component.literal("使用模块攻击时，缩短其它模块的冷却").withStyle(ChatFormatting.GOLD),
+            Component.literal("每增幅等级缩短25%").withStyle(ChatFormatting.YELLOW)
+    ),true));
+    public static final RegistryObject<Item> SONIC_UNIVERSAL_MODULE = ITEMS.register("sonic_universal_module",()->new BasicUniversalModuleItem(List.of(
+            Component.literal("置于模块栏内时：使浓缩等离子重炮获得被动增益").withStyle(ChatFormatting.AQUA),
+            Component.literal("将浓缩等离子重炮的伤害类型替换为音爆伤害").withStyle(ChatFormatting.GOLD),
+            Component.literal("浓缩等离子重炮不再能触发材料词条").withStyle(ChatFormatting.RED)
+    ),true));
 
 
 

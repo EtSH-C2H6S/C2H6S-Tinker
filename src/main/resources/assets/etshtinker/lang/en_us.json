@@ -979,5 +979,7 @@
   "etshtinker.jei.ionized_cannon": "Ionized Cannon Fluids",
 
   "tool_stat.etshtinker.multiplasma": "Multi Plasma",
-  "tool_stat.etshtinker.multiplasma.description": "Count for additionally launched plasma explosions."
+  "tool_stat.etshtinker.multiplasma.description": "Count for additionally launched plasma explosions.",
+  "key.categories.etshtinker": "Etsh Tinker",
+  "key.etshtinker.cycle_module": "Cycle to Next Module"
 }

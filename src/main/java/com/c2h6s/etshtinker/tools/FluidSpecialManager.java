@@ -23,6 +23,8 @@ public class FluidSpecialManager {
                 addFluidSpecial(fluid,FluidSpecial.TRACKING);
             if (s.equals("random_scatter"))
                 addFluidSpecial(fluid,FluidSpecial.RANDOM_SCATTER);
+            if (s.equals("ionize"))
+                addFluidSpecial(fluid,FluidSpecial.IONIZE);
         });
     }
     public static void addFluidSpecial(Fluid fluid, FluidSpecial special){

@@ -26,17 +26,22 @@ public class DamageBoostModule implements IIonizedCannonBoostModule {
 
     @Override
     public float getBoost(IToolStackView tool, IonizedCannon.IonizedCannonModuleInventory inventory, IonizedCannon.IonizedCannonModuleSlot moduleSlot, String key, float baseValue, float value) {
-        if (key.equals(KEY_DAMAGE)) {
+        if (key.equals(KEY_DAMAGE)&&moduleSlot.boostLevel>=0) {
             return value + 0.1f + 0.15f * baseValue * moduleSlot.boostLevel;
         }
         return value;
     }
     @Override
     public void getBoostedExtraTooltips(ItemStack stack, @Nullable Level level, List<Component> list, TooltipFlag tooltipFlag, ToolStack tool, int boostLevel, @Nullable IonizedCannon.IonizedCannonModuleInventory inventory, @Nullable IonizedCannon.IonizedCannonModuleSlot moduleSlot) {
-        list.add(Component.literal("伤害倍率：+"+0.1f+"x")
-                .withStyle(style -> style.withColor(0xFF7E00)));
         if (inventory!=null&&moduleSlot!=null){
-            list.add(Component.literal("伤害倍率：+"+15*boostLevel+"%")
+            if (moduleSlot.boostLevel>=0) {
+                list.add(Component.literal("伤害倍率：+"+0.1f+"x")
+                        .withStyle(style -> style.withColor(0xFF7E00)));
+                list.add(Component.literal("伤害倍率：+" + 15 * boostLevel + "%")
+                        .withStyle(style -> style.withColor(0xFF7E00)));
+            }
+        } else {
+            list.add(Component.literal("伤害倍率：+"+0.1f+"x")
                     .withStyle(style -> style.withColor(0xFF7E00)));
         }
     }

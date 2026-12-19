@@ -26,7 +26,7 @@ public class AmmoBoostModule implements IIonizedCannonBoostModule {
 
     @Override
     public float getBoost(IToolStackView tool, IonizedCannon.IonizedCannonModuleInventory inventory, IonizedCannon.IonizedCannonModuleSlot moduleSlot, String key, float baseValue, float value) {
-        if (key.equals(KEY_AMMO)) {
+        if (key.equals(KEY_AMMO)&&moduleSlot.boostLevel>=0) {
             return value + 1 + moduleSlot.boostLevel;
         }
         return value;
@@ -34,7 +34,7 @@ public class AmmoBoostModule implements IIonizedCannonBoostModule {
 
     @Override
     public void getBoostedExtraTooltips(ItemStack stack, @Nullable Level level, List<Component> list, TooltipFlag tooltipFlag, ToolStack tool, int boostLevel, @Nullable IonizedCannon.IonizedCannonModuleInventory inventory, @Nullable IonizedCannon.IonizedCannonModuleSlot moduleSlot) {
-        if (inventory!=null&&moduleSlot!=null){
+        if (inventory!=null&&moduleSlot!=null&&moduleSlot.boostLevel>=0){
             list.add(Component.literal("弹仓容量：+"+getBoost(tool,inventory,moduleSlot,KEY_AMMO,0,0))
                     .withStyle(style -> style.withColor(0xFF7E00)));
         }

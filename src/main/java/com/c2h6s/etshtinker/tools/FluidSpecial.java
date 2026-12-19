@@ -189,7 +189,7 @@ public abstract class FluidSpecial {
     public static final FluidSpecial RANDOM_SCATTER = new FluidSpecial("random_scatter") {
         @Override
         public @NotNull List<Component> getTooltips() {
-            return List.of(Component.literal("增大8°散射角"));
+            return List.of(Component.literal("增大12°散射角"));
         }
         @Override
         public @NotNull Component getDisplayName() {
@@ -197,7 +197,7 @@ public abstract class FluidSpecial {
         }
         @Override
         public void onProjectileLaunch(Player player, IToolStackView tool, IonizedCannonProjectileEntity entity) {
-            entity.scatter+=8;
+            entity.scatter+=12;
         }
     };
 

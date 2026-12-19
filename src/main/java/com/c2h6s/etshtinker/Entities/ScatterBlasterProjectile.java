@@ -42,7 +42,7 @@ public class ScatterBlasterProjectile extends IonizedCannonProjectileEntity {
         if (!level.isClientSide) {
             Vec3 direction = vecCalc.getUnitizedVec3(this.getDeltaMovement());
             packetHandler.INSTANCE.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player),
-                    new ScatterFlamePacket(this.launchPos.add(offset), direction, length * 0.2f, this.scatter));
+                    new ScatterFlamePacket(this.launchPos.add(offset).add(0,-0.025,0), direction, length * 0.2f, this.scatter));
         }
     }
 

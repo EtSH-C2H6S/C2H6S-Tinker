@@ -121,8 +121,9 @@ public class IonizedCannonModuleScreen extends AbstractContainerScreen<IonizedCa
             int y = this.topPos + slot.y;
             PoseStack innerPose = new PoseStack();
             innerPose.translate(0.0D, 0.0D, 300.0F);
+            int color = boost<0?0xFF0000:(boost==0?0xFFFFFF:0x00FF00);
             this.font.drawInBatch(s, (float) (x + 19 - 2 - this.font.width(s)), (float) (y + 6 + 3),
-                    0xFFFFFF, true, innerPose.last().pose(), bufferSource, false, 0, 15728880);
+                    color, true, innerPose.last().pose(), bufferSource, false, 0, 15728880);
         }
         bufferSource.endBatch();
     }
