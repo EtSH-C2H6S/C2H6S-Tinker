@@ -114,7 +114,7 @@ public abstract class FluidSpecial {
         public static final UUID CORROSIVE_UUID = UUID.fromString("742d09b3-ef41-31cd-e6be-90c72f96f385");
         @Override
         public @NotNull List<Component> getTooltips() {
-            return List.of(Component.literal("永久削减目标5%的护甲值"));
+            return List.of(Component.literal("永久削减目标5%的护甲值").withStyle(style -> style.withColor(0xC9FF20)));
         }
         @Override
         public @NotNull Component getDisplayName() {

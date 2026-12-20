@@ -1,5 +1,8 @@
 package com.c2h6s.etshtinker.Mapping;
 
+import com.c2h6s.etshtinker.tools.FluidSpecial;
+import com.c2h6s.etshtinker.tools.FluidSpecialManager;
+
 import static com.c2h6s.etshtinker.Mapping.ionizerFluidMap.*;
 import static com.c2h6s.etshtinker.init.etshtinkerFluids.etshtinkerFluidMekanism.*;
 import static com.c2h6s.etshtinker.init.etshtinkerParticleType.*;
@@ -9,15 +12,13 @@ public class ionizerFluidMapMek {
     public static void extendMap(){
         fluidParts.put(LITHIUM.getFluid(),plasmaexplosionred.get());
         fluidDmg.put(LITHIUM.getFluid(),3.5F);
-        fluidParts.put(URANIUM_HEXAFLUORIDE.getFluid(),plasmaexplosionlime.get());
-        fluidDmg.put(URANIUM_HEXAFLUORIDE.getFluid(),4.5F);
-        fluidSpecial.put(URANIUM_HEXAFLUORIDE.getFluid(),"radiation");
+        FluidSpecialManager.addFluidSpecial(LITHIUM.getFluid(), FluidSpecial.EXPLOSION);
         fluidParts.put(SUPERHEATED_SODIUM.getFluid(),plasmaexplosionyellow.get());
         fluidDmg.put(SUPERHEATED_SODIUM.getFluid(),9.5F);
         fluidSpecial.put(SUPERHEATED_SODIUM.getFluid(),"explosion");
         fluidParts.put(CHLORINE.getFluid(),plasmaexplosionlime.get());
         fluidDmg.put(CHLORINE.getFluid(),1.5F);
-        fluidSpecial.put(CHLORINE.getFluid(),"poison");
+        FluidSpecialManager.addFluidSpecial(CHLORINE.getFluid(), FluidSpecial.CORROSIVE);
         fluidParts.put(SULFUR_DIOXIDE.getFluid(),plasmaexplosionyellow.get());
         fluidDmg.put(SULFUR_DIOXIDE.getFluid(),2.5F);
         fluidSpecial.put(SULFUR_DIOXIDE.getFluid(),"poison");
@@ -30,9 +31,8 @@ public class ionizerFluidMapMek {
         fluidParts.put(HYDROGEN_CHLORIDE.getFluid(),plasmaexplosiongreen.get());
         fluidDmg.put(HYDROGEN_CHLORIDE.getFluid(),1.5F);
         fluidSpecial.put(HYDROGEN_CHLORIDE.getFluid(),"corrosive");
-
         fluidDmg.put(antimatter_l.get(),10f);
-        fluidSpecial.put(antimatter_l.get(),"antimatter_explosion");
+        FluidSpecialManager.addFluidSpecial(antimatter_l.get(),FluidSpecial.EXPLOSION);
         fluidParts.put(molten_electronium.get(),plasmaexplosioncyan.get());
         fluidDmg.put(molten_electronium.get(),12f);
         fluidSpecial.put(molten_electronium.get(),"ionize");
@@ -52,5 +52,8 @@ public class ionizerFluidMapMek {
         fluidParts.put(annihilating_plasma.get(),plasmaexplosionpurple.get());
         fluidDmg.put(annihilating_plasma.get(),12F);
         fluidParts.put(antimatter_l.get(),plasmaexplosionpurple.get());
+        fluidParts.put(OXYGEN.getFluid(),plasmaexplosioncyan.get());
+        fluidDmg.put(OXYGEN.getFluid(),2.5F);
+        FluidSpecialManager.addFluidSpecial(OXYGEN.getFluid(), FluidSpecial.FIERY);
     }
 }

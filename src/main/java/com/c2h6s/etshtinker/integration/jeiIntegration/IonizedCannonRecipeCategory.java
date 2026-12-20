@@ -73,8 +73,8 @@ public class IonizedCannonRecipeCategory implements IRecipeCategory<IonizedCanno
 
     @Override
     public void draw(IonizedCannonRecipe recipe, IRecipeSlotsView recipeSlotsView, PoseStack stack, double mouseX, double mouseY) {
-        Component damage =Component.translatable("etshtinker.tool.tooltip.effectivefluid").append(": ").append(String.format("%.2f",recipe.getDamage())).withStyle(ChatFormatting.GOLD);
-        Component amount =Component.translatable("etshtinker.tool.tooltip.fluid_consumption").append(": ").append(IonizedCannon.BaseFluidConsumption(recipe.getFluid()) +" mB").withStyle(ChatFormatting.GOLD);
+        Component damage =Component.translatable("etshtinker.tool.tooltip.effectivefluid").append(": ").withStyle(ChatFormatting.WHITE).append(String.format("%.2f",recipe.getDamage())).withStyle(style -> style.withColor(0xFFA1A3));
+        Component amount =Component.translatable("etshtinker.tool.tooltip.fluid_consumption").append(": ").withStyle(ChatFormatting.WHITE).append(IonizedCannon.BaseFluidConsumption(recipe.getFluid()) +" mB").withStyle(style -> style.withColor(0xFFA1A3));
         if (recipe.getSpecial()!=null) {
             Component special = Component.translatable("etshtinker.tool.tooltip.fluidhasspecial").append(": ").withStyle(ChatFormatting.WHITE).append(recipe.getSpecial().getDisplayName());
             Minecraft.getInstance().font.draw(stack, special, 26, 17, 0);

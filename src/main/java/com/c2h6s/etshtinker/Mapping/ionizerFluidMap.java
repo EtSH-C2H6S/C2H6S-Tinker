@@ -1,6 +1,7 @@
 package com.c2h6s.etshtinker.Mapping;
 
 import com.c2h6s.etshtinker.recipes.IonizedCannonRecipe;
+import com.c2h6s.etshtinker.tools.FluidSpecial;
 import com.c2h6s.etshtinker.tools.FluidSpecialManager;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.resources.ResourceLocation;
@@ -86,8 +87,8 @@ public class ionizerFluidMap {
     }
     public static void extendMapExoalloy(){
         fluidParts.put(molten_exo_alloy.get(),plasmaexplosiongreen.get());
-        fluidDmg.put(molten_exo_alloy.get(),16f);
-        fluidSpecial.put(molten_exo_alloy.get(),"quark");
+        fluidDmg.put(molten_exo_alloy.get(),24f);
+        FluidSpecialManager.addFluidSpecial(molten_exo_alloy.get(), FluidSpecial.ELEMENTAL);
     }
     public static List<IonizedCannonRecipe> getIonizerRecipes(){
         List<IonizedCannonRecipe> recipes=new ArrayList<>();
@@ -103,7 +104,7 @@ public class ionizerFluidMap {
         else return 2;
     }
     public static SimpleParticleType getFluidparticle(Fluid fluid){
-        return fluidParts.getOrDefault(fluid, null);
+        return fluidParts.getOrDefault(fluid, plasmaexplosionpurple.get());
     }
     public static String getFluidSpecial(Fluid fluid){
         return fluidSpecial.getOrDefault(fluid, null);
