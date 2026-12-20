@@ -40,6 +40,6 @@ public class JEIPlugin implements IModPlugin {
 
     @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addRecipeCatalyst(new ItemStack(etshtinkerItems.IONIZED_CANNON.get()), IONIZED_CANNON);
+        registration.addRecipeCatalyst(etshtinkerItems.IONIZED_CANNON.get().getRenderTool(), IONIZED_CANNON);
     }
 }
