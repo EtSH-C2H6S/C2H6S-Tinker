@@ -17,6 +17,7 @@ import com.c2h6s.etshtinker.network.packet.IonizedCannonCooldownSync;
 import com.c2h6s.etshtinker.network.packet.IonizedCannonModuleSync;
 import com.c2h6s.etshtinker.tools.item.ionizedCannonModules.BasicMainModuleItem;
 import com.c2h6s.etshtinker.util.Vector2i;
+import com.hoshino.cti.Modifier.genre.elemental.radiance.InteractFinishHook;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -180,11 +181,12 @@ public class IonizedCannon extends ModifiableItem {
 
 
     public static int getConsumption(ToolStack tool, Player playerIn, FluidStack fluid, IonizedCannonModuleInventory inventory, IonizedCannonModuleSlot moduleSlot, IIonizedCannonMainModule module){
-        int consumption = (int) (getFluidConsumption(tool, fluid) * module.getFluidMultiplier(tool, inventory, moduleSlot));
+        int consumption = (int) Math.ceil(getFluidConsumption(tool, fluid) * module.getFluidMultiplier(tool, inventory, moduleSlot));
         int baseConsumption = consumption;
         for (var entry:tool.getModifierList()){
             consumption = entry.getHook(etshtinkerHook.FLUID_CONSUMPTION).getFluidConsumption(tool,fluid,playerIn,baseConsumption,consumption);
         }
+        consumption = Math.max(1, consumption);
         return consumption;
     }
     public static void applyModuleCooldown(Player playerIn, ToolStack tool, BasicMainModuleItem moduleItem, IIonizedCannonMainModule module, IonizedCannonModuleInventory inventory, IonizedCannonModuleSlot moduleSlot){
@@ -316,13 +318,13 @@ public class IonizedCannon extends ModifiableItem {
                 amount=50;
             }
             if (fluid.builtInRegistryHolder().containsTag(TinkerTags.Fluids.SMALL_GEM_TOOLTIPS)){
-                amount=10;
+                amount=25;
             }
             if (fluid.builtInRegistryHolder().containsTag(TinkerTags.Fluids.LARGE_GEM_TOOLTIPS)){
-                amount=10;
+                amount=25;
             }
             if (fluid.builtInRegistryHolder().containsTag(TinkerTags.Fluids.METAL_TOOLTIPS)){
-                amount=9;
+                amount=20;
             }
         }
         return amount;
@@ -372,6 +374,7 @@ public class IonizedCannon extends ModifiableItem {
             canShoot = true;
         }
         if (canShoot){
+            InteractFinishHook.beforeFinishAll(tool,player);
             IonizedCannon.findModule(inventory,item -> item==etshtinkerItems.PARALLEL_COOLING_UNIVERSAL_MODULE.get()).ifPresent(moduleSlot1 -> {
                 if (moduleSlot1.boostLevel>=0){
                     float percentage = Math.min(moduleSlot1.boostLevel*0.25f+0.25f,1);
@@ -396,6 +399,7 @@ public class IonizedCannon extends ModifiableItem {
                         tool.getStats().get(etshtinkerToolStats.SCALE));
                 level.addFreshEntity(projectile);
             }
+            InteractFinishHook.afterFinishAll(tool,player);
         }
     }
 
@@ -454,6 +458,7 @@ public class IonizedCannon extends ModifiableItem {
                     float perc = Mth.clamp((float) (this.getUseDuration(stack) - chargeRemaining) /module.getTicksMaxCharge(tool,inventory,slot,player), 0, 1);
                     packetHandler.sendToPlayer(new IonizedCannonChargeSync(perc), serverPlayer);
                 }
+                InteractFinishHook.onUsingTickAll(tool,living);
                 module.onUseTick(player.level,player,tool,chargeRemaining,inventory,slot);
             });
         }

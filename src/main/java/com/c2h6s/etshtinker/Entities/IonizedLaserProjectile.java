@@ -45,9 +45,9 @@ public class IonizedLaserProjectile extends IonizedCannonProjectileEntity{
 
     @Override
     public void tick() {
+        super.tick();
         if (!this.level.isClientSide) {
-            if (this.firstTick && this.tool != null && this.getOwner() instanceof Player player) {
-                this.tickCount = 0;
+            if (this.tickCount==1 && this.tool != null && this.getOwner() instanceof Player player) {
                 Vec3 initialPos = new Vec3(this.getX(),this.getY(),this.getZ());
                 double distance =this.getLength();
                 float scale = 1;
@@ -102,7 +102,6 @@ public class IonizedLaserProjectile extends IonizedCannonProjectileEntity{
                 this.discard();
             }
         }
-        super.tick();
     }
 
     @Override

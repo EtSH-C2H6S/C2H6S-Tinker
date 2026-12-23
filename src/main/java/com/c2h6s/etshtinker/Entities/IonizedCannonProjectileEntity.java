@@ -21,6 +21,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.fluids.FluidStack;
+import org.jetbrains.annotations.Nullable;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
@@ -33,13 +34,14 @@ public class IonizedCannonProjectileEntity extends Projectile {
         super(type, level);
     }
     public FluidStack fluidStack;
-    public FluidSpecial fluidSpecial;
+    public @Nullable FluidSpecial fluidSpecial;
     public ToolStack tool;
     public IonizedCannon.IonizedCannonModuleInventory inventory;
     public float damage =0;
     public IntOpenHashSet hitList = new IntOpenHashSet();
     public boolean firstHit = true;
     public float scatter = 0;
+    public float criticalRate=0f;
     public static final EntityDataAccessor<Boolean> KEY_IS_CRITICAL = SynchedEntityData.defineId(IonizedCannonProjectileEntity.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Float> KEY_SCALE = SynchedEntityData.defineId(IonizedCannonProjectileEntity.class, EntityDataSerializers.FLOAT);
     public static final EntityDataAccessor<Float> KEY_LENGTH = SynchedEntityData.defineId(IonizedCannonProjectileEntity.class, EntityDataSerializers.FLOAT);
@@ -124,6 +126,13 @@ public class IonizedCannonProjectileEntity extends Projectile {
             entity.hurt(DamageSource.mobAttack(attacker),damage);
         }
         firstHit = false;
+    }
+
+    @Override
+    public void tick() {
+        if (this.firstTick)
+            this.setCritical(this.isCritical()||random.nextFloat()<=this.criticalRate);
+        super.tick();
     }
 
     @Override

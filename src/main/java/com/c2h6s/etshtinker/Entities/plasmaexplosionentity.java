@@ -94,7 +94,7 @@ public class plasmaexplosionentity extends IonizedCannonProjectileEntity {
                     int i = 0;
                     while (i < range) {
                         i += 1;
-                        if (this.fluidSpecial.id.equals(FluidSpecial.ELEMENTAL.id)) {
+                        if (this.fluidSpecial!=null&&this.fluidSpecial.id.equals(FluidSpecial.ELEMENTAL.id)) {
                             this.particle = lsp.get(random.nextInt(8));
                         }
                         double x = pos.x + i * vec3.x;
@@ -121,7 +121,7 @@ public class plasmaexplosionentity extends IonizedCannonProjectileEntity {
     }
 
     public void processChromaPlate(ItemEntity entity){
-        if (fluidSpecial.id.equals(FluidSpecial.ELEMENTAL.id)) {
+        if (this.fluidSpecial!=null&&fluidSpecial.id.equals(FluidSpecial.ELEMENTAL.id)) {
             if (entity.getItem().getItem().equals(etshtinkerThermalMaterial.activated_chroma_plate.get())) {
                 entity.getPersistentData().putInt("progress", entity.getPersistentData().getInt("progress") + (int) this.damage);
                 entity.playSound(SoundEvents.FIREWORK_ROCKET_BLAST_FAR, 1.25f, 1.25f);
@@ -133,8 +133,8 @@ public class plasmaexplosionentity extends IonizedCannonProjectileEntity {
     public void shootByPlayer(IToolStackView tool, Level level, Player player, IonizedCannon.IonizedCannonModuleInventory inventory, IonizedCannon.IonizedCannonModuleSlot slot, IonizedCannon.ShootTypes shootType, FluidStack fluid, float damage, float length, float scatter, float scale) {
         super.shootByPlayer(tool, level, player, inventory, slot, shootType, fluid, damage, length, scatter, scale);
         this.particle = ionizerFluidMap.getFluidparticle(fluid.getFluid());
-        if (IonizedCannon.getFluidBaseComsumption(fluid) <= 10 && random.nextFloat() < 0.25f) {
-            this.setCritical(true);
+        if (fluid.getFluid().is(TinkerTags.Fluids.METAL_TOOLTIPS)||fluid.getFluid().is(TinkerTags.Fluids.SMALL_GEM_TOOLTIPS)||fluid.getFluid().is(TinkerTags.Fluids.LARGE_GEM_TOOLTIPS)) {
+            this.criticalRate+=0.25f;
         }
         player.level.playSound(null,player,SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 1, 1);
     }

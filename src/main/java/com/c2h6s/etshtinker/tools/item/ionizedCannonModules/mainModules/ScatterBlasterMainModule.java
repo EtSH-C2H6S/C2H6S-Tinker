@@ -68,7 +68,7 @@ public class ScatterBlasterMainModule implements IIonizedCannonMainModule {
 
     @Override
     public float getLength(int boostLevel) {
-        return 0.2f;
+        return 0.2f*(1+0.4f*boostLevel);
     }
 
     @Override

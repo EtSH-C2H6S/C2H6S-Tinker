@@ -39,11 +39,13 @@ public class ScatterBlasterProjectile extends IonizedCannonProjectileEntity {
         var offset = player.getLookAngle().cross(new Vec3(0.01,1,0.001)).normalize().scale(0.25f);
         level.playSound(null,player, SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.PLAYERS,1.5f,1);
         level.playSound(null,player, SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS,1.5f,1);
+        if (length>2) this.scatter/= (float) Math.sqrt(length/2f);
         if (!level.isClientSide) {
             Vec3 direction = vecCalc.getUnitizedVec3(this.getDeltaMovement());
             packetHandler.INSTANCE.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player),
                     new ScatterFlamePacket(this.launchPos.add(offset).add(0,-0.025,0), direction, length * 0.2f, this.scatter));
         }
+
     }
 
     @Override

@@ -114,11 +114,11 @@ public abstract class FluidSpecial {
         public static final UUID CORROSIVE_UUID = UUID.fromString("742d09b3-ef41-31cd-e6be-90c72f96f385");
         @Override
         public @NotNull List<Component> getTooltips() {
-            return List.of(Component.literal("永久削减目标5%的护甲值").withStyle(style -> style.withColor(0xC9FF20)));
+            return List.of(Component.literal("永久削减目标5%的护甲值"));
         }
         @Override
         public @NotNull Component getDisplayName() {
-            return Component.literal("腐蚀");
+            return Component.literal("腐蚀").withStyle(style -> style.withColor(0xC9FF20));
         }
         @Override
         public void applyAfterHit(Player player, IToolStackView tool, LivingEntity target, float damage, boolean firstAttack, IonizedCannonProjectileEntity entity) {
